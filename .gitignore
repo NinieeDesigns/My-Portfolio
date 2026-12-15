@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+/.pnp
+.pnp.*
+
+# Next.js build & export
+/.next/
+/out/
+
+# Misc
+.DS_Store
+desktop.ini
+Thumbs.db
+*.pem
+*.log
+npm-debug.log*
+next-env.d.ts
+
+# Environment variables
+.env*
+
+# Raw source documents, voice notes, and unoptimized originals (web media lives in public/media/)
+assets/
