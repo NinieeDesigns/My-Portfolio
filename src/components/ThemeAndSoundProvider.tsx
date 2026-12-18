@@ -7,20 +7,18 @@ import React, {
   useEffect,
   useState,
 } from "react";
-import { playSoftPop, playTick } from "@/lib/sound";
+import { toggleCleanPronunciation } from "@/lib/cleanAudio";
+import { playClickSound } from "@/lib/clickSound";
 
-type Theme = "dark" | "light";
+type Theme = "light" | "dark";
 
 interface ThemeAndSoundContextValue {
   theme: Theme;
   mounted: boolean;
   toggleTheme: () => void;
   setTheme: (next: Theme) => void;
-  soundEnabled: boolean;
-  toggleSound: () => void;
   commandOpen: boolean;
   setCommandOpen: React.Dispatch<React.SetStateAction<boolean>>;
-  triggerTick: () => void;
   playPronunciation: () => void;
   registerPronunciationTrigger: (fn: () => void) => void;
 }
@@ -35,7 +33,6 @@ export function ThemeAndSoundProvider({
   children: React.ReactNode;
 }) {
   const [theme, setThemeState] = useState<Theme>("dark");
-  const [soundEnabled, setSoundEnabled] = useState(false);
   const [commandOpen, setCommandOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [pronunciationFn, setPronunciationFn] = useState<(() => void) | null>(
@@ -55,6 +52,23 @@ export function ThemeAndSoundProvider({
     }
   }, []);
 
+  // Subtle tactile click sound on interactive UI presses (skipped on voice button)
+  useEffect(() => {
+    const onPointerDown = (e: PointerEvent) => {
+      const target = e.target;
+      if (!(target instanceof Element)) return;
+      if (target.closest('[data-no-click-sound="true"]')) return;
+      const interactive = target.closest(
+        'a, button, [role="button"], .physics-pill'
+      );
+      if (interactive) {
+        playClickSound();
+      }
+    };
+    document.addEventListener("pointerdown", onPointerDown, { passive: true });
+    return () => document.removeEventListener("pointerdown", onPointerDown);
+  }, []);
+
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
@@ -66,37 +80,19 @@ export function ThemeAndSoundProvider({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
-  const setTheme = useCallback(
-    (next: Theme) => {
-      setThemeState(next);
-      document.documentElement.setAttribute("data-theme", next);
-      try {
-        localStorage.setItem("ap-theme", next);
-      } catch {
-        // Ignore storage restrictions
-      }
-      playTick(soundEnabled);
-    },
-    [soundEnabled]
-  );
-
-  const toggleTheme = useCallback(() => {
-    setTheme(theme === "dark" ? "light" : "dark");
-  }, [theme, setTheme]);
-
-  const toggleSound = useCallback(() => {
-    setSoundEnabled((prev) => {
-      const next = !prev;
-      if (next) {
-        playSoftPop(true);
-      }
-      return next;
-    });
+  const setTheme = useCallback((next: Theme) => {
+    setThemeState(next);
+    document.documentElement.setAttribute("data-theme", next);
+    try {
+      localStorage.setItem("ap-theme", next);
+    } catch {
+      // Ignore storage restrictions
+    }
   }, []);
 
-  const triggerTick = useCallback(() => {
-    playTick(soundEnabled);
-  }, [soundEnabled]);
+  const toggleTheme = useCallback(() => {
+    setTheme(theme === "light" ? "dark" : "light");
+  }, [theme, setTheme]);
 
   const registerPronunciationTrigger = useCallback((fn: () => void) => {
     setPronunciationFn(() => fn);
@@ -107,8 +103,7 @@ export function ThemeAndSoundProvider({
       pronunciationFn();
       return;
     }
-    const audio = new Audio("/media/audio/name-pronunciation.m4a");
-    audio.play().catch(() => {});
+    toggleCleanPronunciation("/media/audio/name-pronunciation.m4a", () => {});
   }, [pronunciationFn]);
 
   return (
@@ -118,11 +113,8 @@ export function ThemeAndSoundProvider({
         mounted,
         toggleTheme,
         setTheme,
-        soundEnabled,
-        toggleSound,
         commandOpen,
         setCommandOpen,
-        triggerTick,
         playPronunciation,
         registerPronunciationTrigger,
       }}

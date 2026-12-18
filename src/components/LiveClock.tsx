@@ -3,33 +3,8 @@
 import React, { useEffect, useState } from "react";
 import { PROFILE } from "@/data/portfolio";
 
-export function GreetingBadge() {
-  const [greeting, setGreeting] = useState("Hello");
-
-  useEffect(() => {
-    const update = () => {
-      try {
-        const hourStr = new Intl.DateTimeFormat("en-US", {
-          timeZone: PROFILE.timezone,
-          hour: "numeric",
-          hour12: false,
-        }).format(new Date());
-        const hour = parseInt(hourStr, 10);
-        if (hour < 12) setGreeting("Good morning");
-        else if (hour < 17) setGreeting("Good afternoon");
-        else setGreeting("Good evening");
-      } catch {
-        setGreeting("Hello");
-      }
-    };
-    update();
-  }, []);
-
-  return <span>{greeting}</span>;
-}
-
 export function LiveClock() {
-  const [timeText, setTimeText] = useState("WAT");
+  const [timeText, setTimeText] = useState("Lagos, Nigeria");
 
   useEffect(() => {
     const formatTime = () => {
@@ -40,9 +15,9 @@ export function LiveClock() {
           minute: "2-digit",
           hour12: false,
         }).format(new Date());
-        setTimeText(`Lagos, NG · ${formatted} WAT`);
+        setTimeText(`Lagos, Nigeria, ${formatted} WAT`);
       } catch {
-        setTimeText("Lagos, NG · UTC+1");
+        setTimeText("Lagos, Nigeria, UTC+1");
       }
     };
     formatTime();
@@ -50,5 +25,9 @@ export function LiveClock() {
     return () => window.clearInterval(id);
   }, []);
 
-  return <span className="font-mono-label text-xs text-[var(--text-muted)]">{timeText}</span>;
+  return (
+    <span className="tabular-nums text-sm text-[var(--text-muted)]">
+      {timeText}
+    </span>
+  );
 }

@@ -3,7 +3,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, Maximize2, X } from "lucide-react";
 import type { MediaItem } from "@/data/portfolio";
-import { useThemeAndSound } from "./ThemeAndSoundProvider";
 
 function getAspectClass(aspect?: MediaItem["aspect"]) {
   if (aspect === "16/9") return "aspect-video";
@@ -12,7 +11,6 @@ function getAspectClass(aspect?: MediaItem["aspect"]) {
 }
 
 export function MediaShowcase({ items }: { items: MediaItem[] }) {
-  const { triggerTick } = useThemeAndSound();
   const imageItems = useMemo(
     () => items.filter((item) => item.type === "image"),
     [items]
@@ -52,9 +50,11 @@ export function MediaShowcase({ items }: { items: MediaItem[] }) {
             return (
               <figure
                 key={item.src}
-                className="overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)]"
+                className="overflow-hidden rounded-[12px] bg-[var(--surface-raised)] p-2"
               >
-                <div className={`relative w-full bg-black ${aspectClass}`}>
+                <div
+                  className={`relative w-full overflow-hidden rounded-[8px] bg-[var(--bg)] ${aspectClass}`}
+                >
                   <video
                     src={item.src}
                     controls
@@ -66,9 +66,9 @@ export function MediaShowcase({ items }: { items: MediaItem[] }) {
                     Sorry, your browser does not support embedded video.
                   </video>
                 </div>
-                <figcaption className="flex items-center justify-between gap-3 border-t border-[var(--border)] px-4 py-3 text-xs leading-relaxed text-[var(--text-secondary)] sm:text-sm">
+                <figcaption className="flex items-center justify-between gap-4 px-2 pb-2 pt-3 text-sm leading-relaxed text-[var(--text-muted)]">
                   <span>{item.caption}</span>
-                  <span className="shrink-0 rounded border border-[var(--border)] px-2 py-0.5 font-mono-label text-[10px] uppercase text-[var(--text-muted)]">
+                  <span className="shrink-0 text-xs text-[var(--text-muted)]">
                     Video
                   </span>
                 </figcaption>
@@ -80,29 +80,28 @@ export function MediaShowcase({ items }: { items: MediaItem[] }) {
           return (
             <figure
               key={item.src}
-              className="group overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)]"
+              className="group overflow-hidden rounded-[12px] bg-[var(--surface-raised)] p-2"
             >
               <button
                 type="button"
-                onClick={() => {
-                  triggerTick();
-                  setLightboxIndex(imgIdx);
-                }}
+                onClick={() => setLightboxIndex(imgIdx)}
                 aria-label={`Inspect image: ${item.alt}`}
-                className={`relative block w-full overflow-hidden bg-[var(--surface-elevated)] text-left ${aspectClass}`}
+                className="relative block w-full overflow-hidden rounded-[8px] bg-[var(--surface)] text-left"
               >
                 <img
                   src={item.src}
                   alt={item.alt}
+                  width={item.width ?? 1189}
+                  height={item.height ?? 876}
                   loading="lazy"
-                  className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.015]"
+                  className="h-auto w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.01]"
                 />
-                <span className="pointer-events-none absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/60 px-2.5 py-1 font-mono-label text-[11px] text-white opacity-0 backdrop-blur-sm transition-opacity duration-200 group-hover:opacity-100">
-                  <Maximize2 className="h-3 w-3" />
+                <span className="pointer-events-none absolute right-3 top-3 inline-flex min-h-[36px] items-center gap-1.5 rounded-[8px] bg-[var(--surface-raised)] px-2.5 py-1 text-xs font-medium text-[var(--text)] opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+                  <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Expand</span>
                 </span>
               </button>
-              <figcaption className="border-t border-[var(--border)] px-4 py-3 text-xs leading-relaxed text-[var(--text-secondary)] sm:text-sm">
+              <figcaption className="px-2 pb-2 pt-3 text-sm leading-relaxed text-[var(--text-muted)]">
                 {item.caption}
               </figcaption>
             </figure>
@@ -115,16 +114,16 @@ export function MediaShowcase({ items }: { items: MediaItem[] }) {
           role="dialog"
           aria-modal="true"
           aria-label="Image preview"
-          className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/88 p-4 backdrop-blur-md"
+          className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[var(--scrim)] p-4"
           onClick={() => setLightboxIndex(null)}
         >
           <div
-            className="relative flex max-h-[85vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-white/15 bg-[#121216]"
+            className="relative flex max-h-[88vh] w-full max-w-5xl flex-col overflow-hidden rounded-[12px] border border-[var(--control-border)] bg-[var(--surface-raised)]"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between border-b border-white/10 px-4 py-3 text-xs text-zinc-300">
-              <span className="font-mono-label">
-                {(lightboxIndex ?? 0) + 1} / {imageItems.length}
+            <div className="flex items-center justify-between border-b border-[var(--line)] px-4 py-2 text-sm text-[var(--text-muted)]">
+              <span className="tabular-nums">
+                {(lightboxIndex ?? 0) + 1} of {imageItems.length}
               </span>
               <div className="flex items-center gap-2">
                 {imageItems.length > 1 && (
@@ -140,9 +139,9 @@ export function MediaShowcase({ items }: { items: MediaItem[] }) {
                         )
                       }
                       aria-label="Previous image"
-                      className="rounded-lg border border-white/10 p-1.5 text-zinc-300 hover:bg-white/10 hover:text-white"
+                      className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[8px] text-[var(--text)] transition-colors duration-150 hover:bg-[var(--surface)]"
                     >
-                      <ChevronLeft className="h-4 w-4" />
+                      <ChevronLeft className="h-4 w-4" aria-hidden="true" />
                     </button>
                     <button
                       type="button"
@@ -152,9 +151,9 @@ export function MediaShowcase({ items }: { items: MediaItem[] }) {
                         )
                       }
                       aria-label="Next image"
-                      className="rounded-lg border border-white/10 p-1.5 text-zinc-300 hover:bg-white/10 hover:text-white"
+                      className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[8px] text-[var(--text)] transition-colors duration-150 hover:bg-[var(--surface)]"
                     >
-                      <ChevronRight className="h-4 w-4" />
+                      <ChevronRight className="h-4 w-4" aria-hidden="true" />
                     </button>
                   </>
                 )}
@@ -162,22 +161,24 @@ export function MediaShowcase({ items }: { items: MediaItem[] }) {
                   type="button"
                   onClick={() => setLightboxIndex(null)}
                   aria-label="Close image preview"
-                  className="rounded-lg border border-white/10 p-1.5 text-zinc-300 hover:bg-white/10 hover:text-white"
+                  className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[8px] text-[var(--text)] transition-colors duration-150 hover:bg-[var(--surface)]"
                 >
-                  <X className="h-4 w-4" />
+                  <X className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>
             </div>
 
-            <div className="flex min-h-0 flex-1 items-center justify-center bg-black p-2 sm:p-4">
+            <div className="flex min-h-0 flex-1 items-center justify-center bg-[var(--bg)] p-3 sm:p-6">
               <img
                 src={activeImage.src}
                 alt={activeImage.alt}
-                className="max-h-[70vh] w-auto max-w-full rounded-lg object-contain"
+                width={activeImage.width ?? 1189}
+                height={activeImage.height ?? 876}
+                className="max-h-[68vh] w-auto max-w-full rounded-[4px] object-contain"
               />
             </div>
 
-            <div className="border-t border-white/10 px-4 py-3 text-xs text-zinc-300 sm:text-sm">
+            <div className="border-t border-[var(--line)] px-4 py-3 text-sm text-[var(--text-muted)]">
               {activeImage.caption}
             </div>
           </div>

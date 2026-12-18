@@ -9,10 +9,6 @@ import {
   getProjectBySlug,
 } from "@/data/portfolio";
 import { Navbar } from "@/components/Navbar";
-import {
-  ArchitecturalColumn,
-  SectionDivider,
-} from "@/components/ArchitecturalFrame";
 import { MediaShowcase } from "@/components/MediaShowcase";
 import { Footer } from "@/components/Footer";
 
@@ -31,7 +27,7 @@ export async function generateMetadata({
     return { title: "Case Study Not Found" };
   }
   return {
-    title: `${project.title} — ${project.subtitle}`,
+    title: `${project.title}, ${project.subtitle}`,
     description: project.summary,
   };
 }
@@ -54,199 +50,183 @@ export default async function CaseStudyPage({
       <Navbar isSubpage />
 
       <main>
-        <ArchitecturalColumn maxWidth="max-w-[920px]">
-          <div className="py-10 sm:py-14">
+        <section className="bg-[var(--bg)]">
+          <div className="mx-auto max-w-[1000px] px-4 pb-16 pt-8 sm:px-6 sm:pt-12 lg:px-8">
             <Link
               href="/#work"
-              className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--accent)] hover:text-[var(--text)]"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-[8px] border border-[var(--control-border)] bg-[var(--surface-raised)] px-3.5 text-sm font-medium text-[var(--text)] transition-colors duration-200 hover:border-[var(--text)]"
             >
-              <ArrowLeft className="h-3.5 w-3.5" />
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               <span>Back to selected work</span>
             </Link>
 
-            {/* Case Study Header */}
-            <header className="mt-8 space-y-6">
-              <div className="flex flex-wrap items-center gap-2.5">
-                <span
-                  className="inline-flex items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--surface)] px-3 py-1 font-mono-label text-[11px] uppercase tracking-wider text-[var(--text)]"
-                >
-                  <span
-                    className="h-2 w-2 rounded-full"
-                    style={{ backgroundColor: project.accentColor }}
-                  />
-                  {project.number} · {project.company}
-                </span>
-                <span className="rounded-full border border-[var(--border)] px-3 py-1 font-mono-label text-[11px] text-[var(--text-muted)]">
-                  {project.status}
-                </span>
-              </div>
+            <header className="mt-10 space-y-6">
+              <p className="text-base text-[var(--text-muted)]">
+                {project.company}, {project.status}
+              </p>
 
-              <div className="space-y-3">
-                <h1 className="font-serif-display text-4xl leading-[1.08] tracking-tight text-[var(--text)] sm:text-6xl">
+              <div className="space-y-4">
+                <h1 className="font-display text-4xl leading-[1.06] tracking-tight text-[var(--text)] sm:text-6xl">
                   {project.title}
                 </h1>
-                <p className="text-lg leading-relaxed text-[var(--text-secondary)] sm:text-xl">
+                <p className="max-w-[60ch] text-lg leading-[1.45] text-[var(--text-muted)] sm:text-xl">
                   {project.summary}
                 </p>
               </div>
 
-              {/* Metadata Grid */}
-              <div className="grid grid-cols-2 gap-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 sm:grid-cols-4">
+              <dl className="grid grid-cols-2 gap-6 rounded-[12px] bg-[var(--surface)] p-6 sm:grid-cols-4">
                 <div>
-                  <p className="font-mono-label text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+                  <dt className="text-xs font-medium text-[var(--text-muted)]">
                     Role
-                  </p>
-                  <p className="mt-1 text-sm font-medium text-[var(--text)]">
+                  </dt>
+                  <dd className="mt-1 text-sm font-medium text-[var(--text)]">
                     {project.role}
-                  </p>
+                  </dd>
                 </div>
                 <div>
-                  <p className="font-mono-label text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+                  <dt className="text-xs font-medium text-[var(--text-muted)]">
                     Timeline
-                  </p>
-                  <p className="mt-1 text-sm font-medium text-[var(--text)]">
+                  </dt>
+                  <dd className="tabular-nums mt-1 text-sm font-medium text-[var(--text)]">
                     {project.timeline}
-                  </p>
+                  </dd>
                 </div>
                 <div>
-                  <p className="font-mono-label text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
+                  <dt className="text-xs font-medium text-[var(--text-muted)]">
                     Platform
-                  </p>
-                  <p className="mt-1 text-sm font-medium text-[var(--text)]">
+                  </dt>
+                  <dd className="mt-1 text-sm font-medium text-[var(--text)]">
                     {project.platform}
-                  </p>
+                  </dd>
                 </div>
                 <div>
-                  <p className="font-mono-label text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
-                    Focus
-                  </p>
-                  <p className="mt-1 text-sm font-medium text-[var(--text)]">
-                    {project.tags[0]}
-                  </p>
+                  <dt className="text-xs font-medium text-[var(--text-muted)]">
+                    Scope
+                  </dt>
+                  <dd className="mt-1 text-sm font-medium text-[var(--text)]">
+                    {project.subtitle}
+                  </dd>
                 </div>
-              </div>
+              </dl>
             </header>
 
-            {/* Hero Cover */}
-            <div className="mt-8 overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] shadow-[var(--card-shadow)]">
-              <div className="aspect-[16/10] w-full bg-[var(--surface-elevated)]">
+            <div className="mt-10 overflow-hidden rounded-[12px] bg-[var(--surface-raised)] p-2">
+              <div className="overflow-hidden rounded-[8px] bg-[var(--surface)]">
                 <img
                   src={project.cover}
                   alt={project.coverAlt}
-                  className="h-full w-full object-cover"
+                  width={project.coverWidth}
+                  height={project.coverHeight}
+                  className="h-auto w-full object-cover"
                 />
               </div>
             </div>
+          </div>
+        </section>
 
-            {/* Challenge & Outcome Summary */}
-            <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2">
-              <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
-                <p className="font-mono-label text-[11px] uppercase tracking-widest text-[var(--accent)]">
-                  The Challenge
-                </p>
-                <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">
+        {/* Challenge and Direction */}
+        <section className="bg-[var(--surface)]">
+          <div className="mx-auto max-w-[1000px] px-4 py-16 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-1 gap-8 sm:grid-cols-2">
+              <div className="rounded-[12px] bg-[var(--surface-raised)] p-6 sm:p-8">
+                <h2 className="font-display text-2xl text-[var(--text)]">
+                  The challenge
+                </h2>
+                <p className="mt-3 text-base leading-relaxed text-[var(--text-muted)]">
                   {project.challenge}
                 </p>
               </div>
-              <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6">
-                <p className="font-mono-label text-[11px] uppercase tracking-widest text-[var(--accent)]">
-                  The Direction
-                </p>
-                <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">
+              <div className="rounded-[12px] bg-[var(--surface-raised)] p-6 sm:p-8">
+                <h2 className="font-display text-2xl text-[var(--text)]">
+                  The direction
+                </h2>
+                <p className="mt-3 text-base leading-relaxed text-[var(--text-muted)]">
                   {project.outcome}
                 </p>
               </div>
             </div>
+          </div>
+        </section>
 
-            {/* Storytelling Sections */}
-            <div className="mt-14 space-y-16">
-              {project.sections.map((section) => (
-                <section key={section.eyebrow} className="space-y-6">
-                  <div className="max-w-2xl space-y-3">
-                    <p className="font-mono-label text-xs uppercase tracking-widest text-[var(--accent)]">
-                      {section.eyebrow}
-                    </p>
-                    <h2 className="font-serif-display text-2xl tracking-tight text-[var(--text)] sm:text-4xl">
-                      {section.title}
-                    </h2>
-                  </div>
+        {/* Storytelling Chapters */}
+        <section className="bg-[var(--bg)]">
+          <div className="mx-auto max-w-[1000px] space-y-20 px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
+            {project.sections.map((section) => (
+              <div key={section.title} className="space-y-6">
+                <h2 className="font-display max-w-[26ch] text-3xl leading-[1.12] tracking-tight text-[var(--text)] sm:text-4xl">
+                  {section.title}
+                </h2>
 
-                  <div className="max-w-2xl space-y-4 text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
-                    {section.paragraphs.map((p) => (
-                      <p key={p}>{p}</p>
+                <div className="max-w-[65ch] space-y-4 text-base leading-relaxed text-[var(--text-muted)]">
+                  {section.paragraphs.map((p) => (
+                    <p key={p}>{p}</p>
+                  ))}
+                </div>
+
+                {section.callouts && (
+                  <dl className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+                    {section.callouts.map((c) => (
+                      <div
+                        key={c.label}
+                        className="rounded-[12px] bg-[var(--surface)] p-5"
+                      >
+                        <dt className="text-xs font-medium text-[var(--text-muted)]">
+                          {c.label}
+                        </dt>
+                        <dd className="mt-1 text-base font-medium text-[var(--text)]">
+                          {c.value}
+                        </dd>
+                      </div>
                     ))}
+                  </dl>
+                )}
+
+                {section.bullets && (
+                  <ul className="max-w-[65ch] space-y-3 rounded-[12px] bg-[var(--surface)] p-6 text-base leading-relaxed text-[var(--text-muted)]">
+                    {section.bullets.map((b) => (
+                      <li key={b}>{b}</li>
+                    ))}
+                  </ul>
+                )}
+
+                {section.media && section.media.length > 0 && (
+                  <div className="pt-2">
+                    <MediaShowcase items={section.media} />
                   </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </section>
 
-                  {section.callouts && (
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                      {section.callouts.map((c) => (
-                        <div
-                          key={c.label}
-                          className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4"
-                        >
-                          <p className="font-mono-label text-[11px] uppercase tracking-wider text-[var(--text-muted)]">
-                            {c.label}
-                          </p>
-                          <p className="mt-1 text-base font-semibold text-[var(--text)]">
-                            {c.value}
-                          </p>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-
-                  {section.bullets && (
-                    <ul className="max-w-2xl space-y-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5">
-                      {section.bullets.map((b) => (
-                        <li
-                          key={b}
-                          className="flex items-start gap-3 text-sm leading-relaxed text-[var(--text-secondary)]"
-                        >
-                          <span
-                            aria-hidden="true"
-                            className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full"
-                            style={{ backgroundColor: project.accentColor }}
-                          />
-                          <span>{b}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-
-                  {section.media && section.media.length > 0 && (
-                    <div className="pt-2">
-                      <MediaShowcase items={section.media} />
-                    </div>
-                  )}
-                </section>
-              ))}
-            </div>
-
-            <SectionDivider label="Next Case Study" />
-
-            {/* Next Project Card */}
+        {/* Next Project */}
+        <section className="bg-[var(--surface)]">
+          <div className="mx-auto max-w-[1000px] px-4 py-16 sm:px-6 lg:px-8">
             <Link
               href={`/work/${nextProject.slug}`}
-              className="group flex flex-col justify-between gap-6 rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-6 transition-all hover:border-[var(--accent)] sm:flex-row sm:items-center sm:p-8"
+              className="group flex flex-col justify-between gap-6 rounded-[12px] bg-[var(--surface-raised)] p-6 transition-colors duration-200 hover:bg-[var(--bg)]/60 sm:flex-row sm:items-center sm:p-8"
             >
               <div className="space-y-2">
-                <span className="font-mono-label text-xs uppercase tracking-widest text-[var(--text-muted)]">
-                  Next · {nextProject.number}
+                <span className="text-sm text-[var(--text-muted)]">
+                  Next case study
                 </span>
-                <h3 className="font-serif-display text-3xl text-[var(--text)] transition-colors group-hover:text-[var(--accent)] sm:text-4xl">
+                <h2 className="font-display text-3xl text-[var(--text)] transition-colors duration-200 group-hover:text-[var(--accent)] sm:text-4xl">
                   {nextProject.title}
-                </h3>
-                <p className="max-w-md text-sm text-[var(--text-secondary)]">
+                </h2>
+                <p className="max-w-md text-base text-[var(--text-muted)]">
                   {nextProject.subtitle}
                 </p>
               </div>
-              <span className="inline-flex shrink-0 items-center gap-2 self-start rounded-full border border-[var(--border-strong)] bg-[var(--surface-elevated)] px-4 py-2.5 text-xs font-medium text-[var(--text)] transition-colors group-hover:border-[var(--accent)] group-hover:text-[var(--accent)] sm:self-center">
+              <span className="inline-flex min-h-[44px] shrink-0 items-center gap-2 self-start rounded-[8px] border border-[var(--control-border)] bg-[var(--surface)] px-4 text-sm font-medium text-[var(--text)] transition-colors duration-200 group-hover:border-[var(--accent)] group-hover:text-[var(--accent)] sm:self-center">
                 <span>View case study</span>
-                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                <ArrowRight
+                  className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
+                  aria-hidden="true"
+                />
               </span>
             </Link>
           </div>
-        </ArchitecturalColumn>
+        </section>
       </main>
 
       <Footer />

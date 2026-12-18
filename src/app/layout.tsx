@@ -1,30 +1,29 @@
-import type { Metadata } from "next";
-import { Instrument_Serif, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Akaya_Kanadaka, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { ThemeAndSoundProvider } from "@/components/ThemeAndSoundProvider";
 import { CommandPalette } from "@/components/CommandPalette";
+import { PixelCursor } from "@/components/PixelCursor";
 
-const instrumentSerif = Instrument_Serif({
+const akayaKanadaka = Akaya_Kanadaka({
   weight: "400",
-  style: ["normal", "italic"],
   subsets: ["latin"],
-  variable: "--font-serif",
+  variable: "--font-akaya",
   display: "swap",
+  preload: true,
 });
 
 const plusJakartaSans = Plus_Jakarta_Sans({
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "600"],
   subsets: ["latin"],
-  variable: "--font-sans",
+  variable: "--font-jakarta",
   display: "swap",
+  preload: true,
 });
 
-const jetBrainsMono = JetBrains_Mono({
-  weight: ["400", "500"],
-  subsets: ["latin"],
-  variable: "--font-mono",
-  display: "swap",
-});
+export const viewport: Viewport = {
+  themeColor: "#232323",
+};
 
 export const metadata: Metadata = {
   title: {
@@ -32,29 +31,22 @@ export const metadata: Metadata = {
     template: "%s · Aniebiet Peter",
   },
   description:
-    "Product Designer with 5 years of experience shaping digital products across security intelligence, AI health, creator tools, and consumer mobile apps.",
+    "I design digital experiences from the way a product is structured to the smallest things people interact with.",
   openGraph: {
     title: "Aniebiet Peter — Product Designer",
     description:
-      "I design digital experiences, from how a product is structured down to the smallest things people interact with.",
+      "5 years of experience designing digital products across security intelligence, AI health, creator tools, and consumer mobile apps.",
     type: "website",
+    images: [
+      {
+        url: "/media/teletraan/cover.jpg",
+        width: 530,
+        height: 398,
+        alt: "Aniebiet Peter Product Design Portfolio",
+      },
+    ],
   },
 };
-
-const themeInitScript = `
-  (function() {
-    try {
-      var saved = localStorage.getItem('ap-theme');
-      if (saved === 'light' || saved === 'dark') {
-        document.documentElement.setAttribute('data-theme', saved);
-      } else {
-        document.documentElement.setAttribute('data-theme', 'dark');
-      }
-    } catch (e) {
-      document.documentElement.setAttribute('data-theme', 'dark');
-    }
-  })();
-`;
 
 export default function RootLayout({
   children,
@@ -66,13 +58,23 @@ export default function RootLayout({
       lang="en"
       data-theme="dark"
       suppressHydrationWarning
-      className={`${instrumentSerif.variable} ${plusJakartaSans.variable} ${jetBrainsMono.variable}`}
+      className={`${akayaKanadaka.variable} ${plusJakartaSans.variable}`}
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link
+          rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossOrigin="anonymous"
+        />
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Alan+Sans:wght@400;500;600&display=swap"
+        />
       </head>
-      <body className="min-h-screen antialiased">
+      <body className="min-h-screen bg-[#232323] text-[#f4f4f4] antialiased">
         <ThemeAndSoundProvider>
+          <PixelCursor />
           {children}
           <CommandPalette />
         </ThemeAndSoundProvider>
