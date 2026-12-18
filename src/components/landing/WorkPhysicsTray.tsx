@@ -32,7 +32,38 @@ export function WorkPhysicsTray() {
   const dropFnRef = useRef<(() => void) | null>(null);
   const wasVisibleRef = useRef(false);
   const [initialized, setInitialized] = useState(false);
+  const [dims, setDims] = useState({ width: 0, height: 0 });
   const prefersReducedMotion = useReducedMotion();
+
+  // Track container dimensions so Matter.js walls, floor, and colliders adapt cleanly on resize/mobile
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    const updateDims = (w: number, h: number) => {
+      const nextW = Math.round(w);
+      const nextH = Math.round(h);
+      if (nextW <= 0 || nextH <= 0) return;
+      setDims((prev) => {
+        if (Math.abs(nextW - prev.width) > 12 || Math.abs(nextH - prev.height) > 12) {
+          return { width: nextW, height: nextH };
+        }
+        return prev;
+      });
+    };
+
+    updateDims(el.clientWidth, el.clientHeight);
+
+    const resizeObs = new ResizeObserver((entries) => {
+      const rect = entries[0]?.contentRect;
+      if (rect) {
+        updateDims(rect.width, rect.height);
+      }
+    });
+
+    resizeObs.observe(el);
+    return () => resizeObs.disconnect();
+  }, []);
 
   // Always drop from the top whenever scrolling into the skillset section
   useEffect(() => {
@@ -57,14 +88,14 @@ export function WorkPhysicsTray() {
 
     obs.observe(el);
     return () => obs.disconnect();
-  }, [initialized, prefersReducedMotion]);
+  }, [initialized, prefersReducedMotion, dims.width, dims.height]);
 
   useEffect(() => {
     const container = containerRef.current;
     if (!container || !initialized || prefersReducedMotion) return;
 
-    const width = container.clientWidth || 794;
-    const height = container.clientHeight || 475;
+    const width = dims.width || container.clientWidth || 794;
+    const height = dims.height || container.clientHeight || 475;
     const isSmall = width < 560;
     const padX = isSmall ? 14 : 48;
     const floorY = height - (isSmall ? 18 : 26);
@@ -208,13 +239,17 @@ export function WorkPhysicsTray() {
         const el = pillRefs.current[idx];
         if (!el) return;
         const { w, h } = pillSizes[idx];
-        // Keep horizontal position safely inside container
+        // Keep both horizontal position and floor cleanly inside container bounds
         const clampedX = Math.max(
           padX + w / 2,
           Math.min(width - padX - w / 2, body.position.x)
         );
-        if (clampedX !== body.position.x) {
-          Body.setPosition(body, { x: clampedX, y: body.position.y });
+        const clampedY = Math.min(floorY - h / 2, body.position.y);
+        if (clampedX !== body.position.x || clampedY !== body.position.y) {
+          Body.setPosition(body, { x: clampedX, y: clampedY });
+          if (clampedY !== body.position.y && body.velocity.y > 0) {
+            Body.setVelocity(body, { x: body.velocity.x, y: 0 });
+          }
         }
         el.style.transform = `translate3d(${body.position.x - w / 2}px, ${
           body.position.y - h / 2
@@ -243,7 +278,7 @@ export function WorkPhysicsTray() {
       Engine.clear(engine);
       dropFnRef.current = null;
     };
-  }, [initialized, prefersReducedMotion]);
+  }, [initialized, prefersReducedMotion, dims.width, dims.height]);
 
   return (
     <section className="mx-auto w-full max-w-[796px] px-5 py-12 sm:px-0 sm:py-16">
@@ -256,7 +291,7 @@ export function WorkPhysicsTray() {
       <BlurFade delay={0.08}>
         <div
           ref={containerRef}
-          className="relative h-[300px] w-full select-none overflow-hidden sm:h-[475px]"
+          className="relative h-[360px] w-full select-none overflow-hidden sm:h-[475px]"
         >
           {/* Dashed Blueprint Frame with corner dots matching Figma Group 6 */}
           <svg

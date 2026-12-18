@@ -55,7 +55,7 @@ export function NotchedDivider({
           viewBox="0 0 1526 129"
           fill="none"
           preserveAspectRatio="none"
-          className="block h-[42px] w-[calc(100%+80px)] sm:h-[96px]"
+          className="block h-[72px] w-[calc(100%+80px)] sm:h-[104px]"
         >
           {hasGradient && (
             <defs>

@@ -128,15 +128,15 @@ export interface TextSegment {
   highlight?: boolean;
 }
 
-function RevealChar({
-  char,
+function RevealWord({
+  word,
   highlight,
   baseOpacity,
   progress,
   start,
   end,
 }: {
-  char: string;
+  word: string;
   highlight?: boolean;
   baseOpacity: number;
   progress: MotionValue<number>;
@@ -151,17 +151,17 @@ function RevealChar({
 
   return (
     <motion.span
-      style={{ opacity, willChange: "opacity" }}
+      style={{ opacity }}
       className={highlight ? "inline text-[#f9f9f9]" : "inline text-[#c1c1c1]"}
     >
-      {char}
+      {word}
     </motion.span>
   );
 }
 
 /**
- * Exact Framer-style per-character scroll-scrubbed opacity reveal.
- * Splits paragraphs into character spans that brighten as scroll passes through.
+ * Scroll-scrubbed word-by-word opacity reveal.
+ * Uses word tokens instead of per-character layers so mobile GPUs never drop mid-line glyphs.
  */
 export function ScrollCharReveal({
   segments,
@@ -182,14 +182,22 @@ export function ScrollCharReveal({
     offset,
   });
 
-  const chars = useMemo(() => {
-    const out: { char: string; highlight?: boolean }[] = [];
+  const { tokens, wordCount } = useMemo(() => {
+    const out: { text: string; highlight?: boolean; isSpace: boolean; wordIdx: number }[] = [];
+    let count = 0;
     for (const seg of segments) {
-      for (const ch of seg.text) {
-        out.push({ char: ch, highlight: seg.highlight });
+      const parts = seg.text.match(/(\s+|\S+)/g) ?? [];
+      for (const part of parts) {
+        const isSpace = /^\s+$/.test(part);
+        out.push({
+          text: part,
+          highlight: seg.highlight,
+          isSpace,
+          wordIdx: isSpace ? -1 : count++,
+        });
       }
     }
-    return out;
+    return { tokens: out, wordCount: count };
   }, [segments]);
 
   const fullText = useMemo(
@@ -216,14 +224,17 @@ export function ScrollCharReveal({
     <p ref={ref} className={className}>
       <span className="sr-only">{fullText}</span>
       <span aria-hidden="true">
-        {chars.map((item, idx) => {
-          const start = (idx / Math.max(chars.length, 1)) * 0.78;
+        {tokens.map((token, idx) => {
+          if (token.isSpace) {
+            return <React.Fragment key={idx}>{token.text}</React.Fragment>;
+          }
+          const start = (token.wordIdx / Math.max(wordCount, 1)) * 0.78;
           const end = Math.min(1, start + 0.22);
           return (
-            <RevealChar
+            <RevealWord
               key={idx}
-              char={item.char}
-              highlight={item.highlight}
+              word={token.text}
+              highlight={token.highlight}
               baseOpacity={baseOpacity}
               progress={scrollYProgress}
               start={start}

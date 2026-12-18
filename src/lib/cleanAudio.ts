@@ -1,8 +1,8 @@
 let sharedCtx: AudioContext | null = null;
 let cachedCleanBuffer: AudioBuffer | null = null;
+let cachedSrc: string | null = null;
 let activeSource: AudioBufferSourceNode | null = null;
 let activeStateCallback: ((playing: boolean) => void) | null = null;
-let isSpeaking = false;
 
 function getAudioContext(): AudioContext | null {
   if (typeof window === "undefined") return null;
@@ -20,51 +20,44 @@ function getAudioContext(): AudioContext | null {
   return sharedCtx;
 }
 
-function pickFemaleEnglishVoice(
-  voices: SpeechSynthesisVoice[]
-): SpeechSynthesisVoice | null {
-  const preferred = [
-    "Microsoft Aria Online",
-    "Microsoft Jenny Online",
-    "Google UK English Female",
-    "Google US English",
-    "Samantha",
-    "Karen",
-    "Victoria",
-    "Microsoft Zira",
-    "Moira",
-    "Tessa",
-    "Fiona",
-  ];
-
-  for (const name of preferred) {
-    const match = voices.find((v) =>
-      v.name.toLowerCase().includes(name.toLowerCase())
-    );
-    if (match) return match;
+function applyHighPass(input: Float32Array, sr: number, cutoffHz: number): Float32Array {
+  const rc = 1 / (2 * Math.PI * cutoffHz);
+  const dt = 1 / sr;
+  const alpha = rc / (rc + dt);
+  const out = new Float32Array(input.length);
+  let prevIn = 0;
+  let prevOut = 0;
+  for (let i = 0; i < input.length; i++) {
+    const y = alpha * (prevOut + input[i] - prevIn);
+    prevIn = input[i];
+    prevOut = y;
+    out[i] = y;
   }
+  return out;
+}
 
-  const nameHint =
-    /(female|aria|jenny|samantha|zira|sara|emily|claire|olivia|ava|sonia|libby|natasha|hazel|susan)/i;
-  const enFemale = voices.find(
-    (v) => v.lang.toLowerCase().startsWith("en") && nameHint.test(v.name)
-  );
-  if (enFemale) return enFemale;
-
-  return (
-    voices.find((v) => v.lang.toLowerCase().startsWith("en-")) ||
-    voices[0] ||
-    null
-  );
+function applyLowPass(input: Float32Array, sr: number, cutoffHz: number): Float32Array {
+  const rc = 1 / (2 * Math.PI * cutoffHz);
+  const dt = 1 / sr;
+  const alpha = dt / (rc + dt);
+  const out = new Float32Array(input.length);
+  let lpOut = 0;
+  for (let i = 0; i < input.length; i++) {
+    lpOut = lpOut + alpha * (input[i] - lpOut);
+    out[i] = lpOut;
+  }
+  return out;
 }
 
 /**
- * Fallback denoised PCM processor if browser speechSynthesis is unavailable.
+ * Denoises and lowers the volume of the original voice recording using PCM DSP:
+ * 1. Cascaded 2-pole high-pass filter (170 Hz) to strip rumble/hum
+ * 2. Cascaded 2-pole low-pass filter (5600 Hz) to tame hiss/air noise
+ * 3. Stronger smooth RMS noise gate (8% peak threshold, 0.004 floor, 8ms attack / 55ms release)
+ * 4. Tight leading/trailing silence trim (4.5% peak threshold)
+ * 5. Peak normalize to 0.30 with 40ms cosine fade-in and 85ms cosine fade-out
  */
-function processVoiceBuffer(
-  ctx: AudioContext,
-  raw: AudioBuffer
-): AudioBuffer {
+function processVoiceBuffer(ctx: AudioContext, raw: AudioBuffer): AudioBuffer {
   const sr = raw.sampleRate;
   const len = raw.length;
   const mono = new Float32Array(len);
@@ -76,52 +69,45 @@ function processVoiceBuffer(
     }
   }
 
-  const rcHp = 1 / (2 * Math.PI * 140);
-  const dt = 1 / sr;
-  const alphaHp = rcHp / (rcHp + dt);
-  const hp = new Float32Array(len);
-  let prevIn = 0;
-  let prevOut = 0;
-  for (let i = 0; i < len; i++) {
-    const y = alphaHp * (prevOut + mono[i] - prevIn);
-    prevIn = mono[i];
-    prevOut = y;
-    hp[i] = y;
-  }
+  // 1. Cascaded 2-pole high-pass filter (170 Hz)
+  const hp1 = applyHighPass(mono, sr, 170);
+  const hp2 = applyHighPass(hp1, sr, 170);
 
-  const rcLp = 1 / (2 * Math.PI * 6500);
-  const alphaLp = dt / (rcLp + dt);
-  const filtered = new Float32Array(len);
-  let lpOut = 0;
-  for (let i = 0; i < len; i++) {
-    lpOut = lpOut + alphaLp * (hp[i] - lpOut);
-    filtered[i] = lpOut;
-  }
+  // 2. Cascaded 2-pole low-pass filter (5600 Hz)
+  const lp1 = applyLowPass(hp2, sr, 5600);
+  const filtered = applyLowPass(lp1, sr, 5600);
 
   let globalPeak = 0;
   for (let i = 0; i < len; i++) {
     const a = Math.abs(filtered[i]);
     if (a > globalPeak) globalPeak = a;
   }
-  const threshold = Math.max(globalPeak * 0.045, 0.008);
 
+  // 3. Stronger smooth RMS noise gate
+  const threshold = Math.max(globalPeak * 0.08, 0.01);
+  const floorGain = 0.004;
   const win = Math.max(1, Math.floor(sr * 0.015));
-  const gated = new Float32Array(len);
-  let env = 0;
-  let gateGain = 0;
+  const envCoeff = 1 / win;
   const attack = 1 - Math.exp(-1 / (sr * 0.008));
-  const release = 1 - Math.exp(-1 / (sr * 0.065));
+  const release = 1 - Math.exp(-1 / (sr * 0.055));
+
+  const gated = new Float32Array(len);
+  let meanSq = 0;
+  let gateGain = floorGain;
 
   for (let i = 0; i < len; i++) {
-    const abs = Math.abs(filtered[i]);
-    env = abs > env ? env + (abs - env) * 0.08 : env + (abs - env) * (1 / win);
-    const target = env >= threshold ? 1.0 : 0.02;
+    const sample = filtered[i];
+    const sq = sample * sample;
+    meanSq = sq > meanSq ? meanSq + (sq - meanSq) * 0.12 : meanSq + (sq - meanSq) * envCoeff;
+    const rms = Math.sqrt(meanSq);
+    const target = rms >= threshold ? 1.0 : floorGain;
     const coeff = target > gateGain ? attack : release;
     gateGain += (target - gateGain) * coeff;
-    gated[i] = filtered[i] * gateGain;
+    gated[i] = sample * gateGain;
   }
 
-  const trimThresh = globalPeak * 0.035;
+  // 4. Tight leading/trailing silence trim
+  const trimThresh = globalPeak * 0.045;
   let startIdx = 0;
   while (startIdx < len - 1 && Math.abs(gated[startIdx]) < trimThresh) {
     startIdx++;
@@ -148,10 +134,10 @@ function processVoiceBuffer(
     if (a > outPeak) outPeak = a;
   }
 
-  // Lower, smooth playback level (0.34 peak)
-  const norm = outPeak > 0.001 ? 0.34 / outPeak : 1;
-  const fadeIn = Math.min(Math.floor(sr * 0.035), Math.floor(outLen / 3));
-  const fadeOut = Math.min(Math.floor(sr * 0.075), Math.floor(outLen / 3));
+  // 5. Lower gentle playback level (0.30 peak) with smooth cosine fades
+  const norm = outPeak > 0.001 ? 0.3 / outPeak : 1;
+  const fadeIn = Math.min(Math.floor(sr * 0.04), Math.floor(outLen / 3));
+  const fadeOut = Math.min(Math.floor(sr * 0.085), Math.floor(outLen / 3));
 
   for (let i = 0; i < outLen; i++) {
     let gain = norm;
@@ -169,22 +155,13 @@ function processVoiceBuffer(
 }
 
 export function stopCleanPronunciation(): void {
-  if (typeof window !== "undefined" && "speechSynthesis" in window) {
-    try {
-      window.speechSynthesis.cancel();
-    } catch {
-      // Ignore
-    }
-  }
-  isSpeaking = false;
-
   if (activeSource) {
     try {
       activeSource.onended = null;
       activeSource.stop();
       activeSource.disconnect();
     } catch {
-      // Ignore
+      // Ignore already-stopped nodes
     }
     activeSource = null;
   }
@@ -195,18 +172,29 @@ export function stopCleanPronunciation(): void {
   }
 }
 
-async function playFallbackBuffer(
+/**
+ * Plays the original recorded name pronunciation processed through noise reduction
+ * at a gentler, lower volume, strictly once per click. Clicking again stops it cleanly.
+ */
+export async function toggleCleanPronunciation(
   src: string,
   onStateChange: (playing: boolean) => void
 ): Promise<void> {
+  if (activeSource) {
+    stopCleanPronunciation();
+    return;
+  }
+
   const ctx = getAudioContext();
   if (!ctx) return;
+
   try {
-    if (!cachedCleanBuffer) {
+    if (!cachedCleanBuffer || cachedSrc !== src) {
       const res = await fetch(src);
       const arr = await res.arrayBuffer();
       const decoded = await ctx.decodeAudioData(arr);
       cachedCleanBuffer = processVoiceBuffer(ctx, decoded);
+      cachedSrc = src;
     }
 
     const source = ctx.createBufferSource();
@@ -235,76 +223,4 @@ async function playFallbackBuffer(
   } catch {
     stopCleanPronunciation();
   }
-}
-
-/**
- * Plays a gentle, lower-volume female automated pronunciation of "Aniebiet"
- * strictly once per click (clicking again stops it cleanly).
- * Falls back to the denoised low-volume audio buffer if speechSynthesis fails.
- */
-export async function toggleCleanPronunciation(
-  src: string,
-  onStateChange: (playing: boolean) => void
-): Promise<void> {
-  if (isSpeaking || activeSource) {
-    stopCleanPronunciation();
-    return;
-  }
-
-  if (typeof window !== "undefined" && "speechSynthesis" in window) {
-    try {
-      const synth = window.speechSynthesis;
-      synth.cancel();
-
-      const speakNow = () => {
-        const voices = synth.getVoices();
-        const voice = pickFemaleEnglishVoice(voices);
-        const utterance = new SpeechSynthesisUtterance("Ah-nee-eh-bee-et");
-        if (voice) utterance.voice = voice;
-        utterance.lang = voice?.lang || "en-US";
-        utterance.volume = 0.42;
-        utterance.rate = 0.88;
-        utterance.pitch = 1.06;
-
-        isSpeaking = true;
-        activeStateCallback = onStateChange;
-        onStateChange(true);
-
-        utterance.onend = () => {
-          isSpeaking = false;
-          activeStateCallback = null;
-          onStateChange(false);
-        };
-
-        utterance.onerror = () => {
-          isSpeaking = false;
-          activeStateCallback = null;
-          onStateChange(false);
-          playFallbackBuffer(src, onStateChange);
-        };
-
-        synth.speak(utterance);
-      };
-
-      const existingVoices = synth.getVoices();
-      if (existingVoices.length > 0) {
-        speakNow();
-      } else {
-        let spoken = false;
-        const onVoices = () => {
-          if (spoken) return;
-          spoken = true;
-          synth.removeEventListener?.("voiceschanged", onVoices);
-          speakNow();
-        };
-        synth.addEventListener?.("voiceschanged", onVoices);
-        window.setTimeout(onVoices, 200);
-      }
-      return;
-    } catch {
-      // Fall through to denoised audio fallback
-    }
-  }
-
-  await playFallbackBuffer(src, onStateChange);
 }

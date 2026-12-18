@@ -13,13 +13,13 @@ export function ApproachSection() {
       <ClipRevealPanel>
         <div className="relative w-full">
           {/* Exact Vector 19 notched crown transitioning smoothly into #3a3a3a */}
-          <div className="-mx-8 -mb-2 overflow-hidden sm:-mb-6">
+          <div className="-mx-8 -mb-3 overflow-hidden sm:-mb-6">
             <svg
               viewBox="0 0 1526 95"
               fill="none"
               preserveAspectRatio="none"
               aria-hidden="true"
-              className="block h-[38px] w-[calc(100%+64px)] sm:h-[95px]"
+              className="block h-[66px] w-[calc(100%+64px)] sm:h-[95px]"
             >
               <path d={FRAMER_VECTOR_19_PATH} fill="#3a3a3a" />
             </svg>
@@ -42,7 +42,7 @@ export function ApproachSection() {
                   viewBox="0 0 48 37"
                   fill="none"
                   aria-hidden="true"
-                  className="h-[28px] w-[36px] shrink-0 sm:h-[37px] sm:w-[48px]"
+                  className="h-[34px] w-[44px] shrink-0 sm:h-[37px] sm:w-[48px]"
                 >
                   <path
                     d="M17 5V14"
