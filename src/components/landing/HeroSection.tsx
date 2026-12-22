@@ -90,14 +90,14 @@ export function HeroSection() {
   ];
 
   return (
-    <section className="mx-auto w-full max-w-[796px] px-5 pb-12 pt-8 sm:px-0 sm:pb-20 sm:pt-16">
-      {/* Top Bar: Avatar + Multi-color Hover Nav Links */}
+    <section className="mx-auto w-full max-w-[796px] px-5 pb-10 pt-7 sm:px-0 sm:pb-20 sm:pt-16">
+      {/* Top Bar: Avatar + Nav (stacked cleanly on mobile per reference, split row on desktop) */}
       <BlurFade delay={0.02} yOffset={10}>
-        <header className="flex items-center justify-between gap-4 sm:gap-6">
+        <header className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
           <motion.div
             whileHover={prefersReducedMotion ? undefined : { scale: 1.06, rotate: -2 }}
             transition={{ type: "spring", stiffness: 320, damping: 20 }}
-            className="h-[64px] w-[64px] shrink-0 overflow-hidden rounded-full border-[3px] border-[#00c3d0] bg-[#e5e5e5] sm:h-[100px] sm:w-[100px] sm:border-4"
+            className="h-[60px] w-[60px] shrink-0 overflow-hidden rounded-full border-[3px] border-[#00c3d0] bg-[#e5e5e5] sm:h-[100px] sm:w-[100px] sm:border-4"
           >
             <img
               src={PROFILE.avatarSrc}
@@ -110,7 +110,7 @@ export function HeroSection() {
 
           <nav
             aria-label="Primary navigation"
-            className="font-akaya flex items-center gap-4 text-[16px] text-[#dbdbdb] sm:gap-12 sm:text-[20px]"
+            className="font-alan flex items-center gap-6 text-[15px] font-medium text-[#b8b8b8] sm:font-akaya sm:gap-12 sm:text-[20px] sm:font-normal sm:text-[#dbdbdb]"
           >
             <a
               href="#work"
@@ -125,6 +125,14 @@ export function HeroSection() {
               Experience
             </a>
             <a
+              href={PROFILE.resumeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-[44px] items-center transition-colors duration-200 hover:text-[#34c759] sm:hidden"
+            >
+              Resume
+            </a>
+            <a
               href={`mailto:${PROFILE.email}`}
               onClick={openEmailCompose}
               className="inline-flex min-h-[44px] items-center transition-colors duration-200 hover:text-[#cb30e0]"
@@ -135,44 +143,49 @@ export function HeroSection() {
         </header>
       </BlurFade>
 
-      {/* Greeting + Female Automated Pronunciation (inline on mobile too) */}
-      <BlurFade delay={0.08} yOffset={12} className="mt-7 sm:mt-8">
-        <div className="flex flex-nowrap items-center gap-x-2 text-[16px] leading-[1.35] sm:flex-wrap sm:gap-x-2.5 sm:text-[24px]">
+      {/* Dashed divider break below mobile nav */}
+      <div
+        aria-hidden="true"
+        className="my-5 w-full border-t border-dashed border-[#4a4a4a] sm:hidden"
+      />
+
+      {/* Greeting + Pronunciation directly beside the sound button */}
+      <BlurFade delay={0.08} yOffset={12} className="mt-1 sm:mt-8">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[16px] leading-[1.35] sm:gap-x-2.5 sm:text-[24px]">
           <span className="whitespace-nowrap font-medium text-[#ffcc00]">
             I’m Aniebiet Peter,
           </span>
-          <span className="hidden text-[#8e8e8e] sm:inline">
-            ({PROFILE.pronunciation})
+          <span className="inline-flex items-center gap-1.5">
+            <span className="whitespace-nowrap text-[14px] text-[#8e8e8e] sm:text-[24px]">
+              ({PROFILE.pronunciation})
+            </span>
+            <button
+              type="button"
+              data-no-click-sound="true"
+              onClick={handlePlay}
+              aria-pressed={playing}
+              aria-label={
+                playing
+                  ? "Stop name pronunciation"
+                  : `Play pronunciation of ${PROFILE.name} (${PROFILE.pronunciation})`
+              }
+              title={playing ? "Stop pronunciation" : "Hear name pronunciation"}
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#dbdbdb] transition-transform duration-200 hover:scale-110 hover:text-[#00c3d0] active:scale-95 sm:h-10 sm:w-10"
+            >
+              {playing ? (
+                <span className="flex h-3.5 items-end gap-[2px] sm:h-4 sm:gap-[2.5px]" aria-hidden="true">
+                  <span className="animate-eq-1 h-full w-[2px] origin-bottom rounded-full bg-[#cb30e0] sm:w-[2.5px]" />
+                  <span className="animate-eq-2 h-full w-[2px] origin-bottom rounded-full bg-[#00c3d0] sm:w-[2.5px]" />
+                  <span className="animate-eq-3 h-full w-[2px] origin-bottom rounded-full bg-[#ffcc00] sm:w-[2.5px]" />
+                  <span className="animate-eq-4 h-full w-[2px] origin-bottom rounded-full bg-[#ff8d28] sm:w-[2.5px]" />
+                  <span className="animate-eq-5 h-full w-[2px] origin-bottom rounded-full bg-[#34c759] sm:w-[2.5px]" />
+                </span>
+              ) : (
+                <Volume2 className="h-[18px] w-[18px] sm:h-6 sm:w-6" aria-hidden="true" />
+              )}
+            </button>
           </span>
-          <button
-            type="button"
-            data-no-click-sound="true"
-            onClick={handlePlay}
-            aria-pressed={playing}
-            aria-label={
-              playing
-                ? "Stop name pronunciation"
-                : `Play pronunciation of ${PROFILE.name} (${PROFILE.pronunciation})`
-            }
-            title={playing ? "Stop pronunciation" : "Hear name pronunciation"}
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#dbdbdb] transition-transform duration-200 hover:scale-110 hover:text-[#00c3d0] active:scale-95 sm:h-10 sm:w-10"
-          >
-            {playing ? (
-              <span className="flex h-3.5 items-end gap-[2px] sm:h-4 sm:gap-[2.5px]" aria-hidden="true">
-                <span className="animate-eq-1 h-full w-[2px] origin-bottom rounded-full bg-[#cb30e0] sm:w-[2.5px]" />
-                <span className="animate-eq-2 h-full w-[2px] origin-bottom rounded-full bg-[#00c3d0] sm:w-[2.5px]" />
-                <span className="animate-eq-3 h-full w-[2px] origin-bottom rounded-full bg-[#ffcc00] sm:w-[2.5px]" />
-                <span className="animate-eq-4 h-full w-[2px] origin-bottom rounded-full bg-[#ff8d28] sm:w-[2.5px]" />
-                <span className="animate-eq-5 h-full w-[2px] origin-bottom rounded-full bg-[#34c759] sm:w-[2.5px]" />
-              </span>
-            ) : (
-              <Volume2 className="h-[18px] w-[18px] sm:h-6 sm:w-6" aria-hidden="true" />
-            )}
-          </button>
         </div>
-        <p className="mt-0.5 text-[13px] text-[#8e8e8e] sm:hidden">
-          ({PROFILE.pronunciation})
-        </p>
       </BlurFade>
 
       {/* Hero Narrative with Framer Per-Character Scroll Reveal */}
@@ -206,7 +219,7 @@ export function HeroSection() {
       </BlurFade>
 
       {/* Social & Resume Pill Row (wraps 3+2 neatly on 390px phone) */}
-      <BlurFade delay={0.22} yOffset={14} className="mt-7 sm:mt-10">
+      <BlurFade delay={0.22} yOffset={14} className="mt-6 sm:mt-10">
         <div className="flex flex-wrap items-center gap-[10px] sm:gap-[16px]">
           {pills.map((pill) => (
             <a
