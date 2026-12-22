@@ -95,6 +95,7 @@ export function HeroSection() {
       <BlurFade delay={0.02} yOffset={10}>
         <header className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
           <motion.div
+            data-hero-avatar="true"
             whileHover={prefersReducedMotion ? undefined : { scale: 1.06, rotate: -2 }}
             transition={{ type: "spring", stiffness: 320, damping: 20 }}
             className="h-[60px] w-[60px] shrink-0 overflow-hidden rounded-full border-[3px] border-[#00c3d0] bg-[#e5e5e5] sm:h-[100px] sm:w-[100px] sm:border-4"

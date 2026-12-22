@@ -1,5 +1,5 @@
 import React from "react";
-import { TeethLoader } from "@/components/landing/TeethLoader";
+import { AvatarSplitLoader } from "@/components/landing/AvatarSplitLoader";
 import { ScrollProgressBar } from "@/components/landing/MotionPrimitives";
 import { HeroSection } from "@/components/landing/HeroSection";
 import { NotchedDivider } from "@/components/landing/NotchedDivider";
@@ -12,7 +12,7 @@ import { LandingFooter } from "@/components/landing/LandingFooter";
 export default function HomePage() {
   return (
     <div className="min-h-screen bg-[#232323] text-[#f4f4f4]">
-      <TeethLoader />
+      <AvatarSplitLoader />
       <ScrollProgressBar />
 
       <main>

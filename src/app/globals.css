@@ -84,6 +84,10 @@ html.has-pixel-cursor * {
   cursor: none !important;
 }
 
+html.avatar-loader-active [data-hero-avatar="true"] {
+  opacity: 0 !important;
+}
+
 @keyframes eq-bar {
   0%,
   100% {

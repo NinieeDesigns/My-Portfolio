@@ -127,7 +127,7 @@ function buildZipLayerPath({
   return pts.join(" ");
 }
 
-export function TeethLoader() {
+export function TeethUnzipLoader() {
   const [done, setDone] = useState(false);
 
   const svgRef = useRef<SVGSVGElement | null>(null);
