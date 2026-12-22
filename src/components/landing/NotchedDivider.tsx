@@ -36,7 +36,7 @@ export function NotchedDivider({
   const x = useTransform(
     scrollYProgress,
     [0, 1],
-    flipX ? [-18, 18] : [18, -18]
+    flipX ? [-36, 36] : [36, -36]
   );
 
   const hasGradient = Boolean(gradientFrom && gradientTo);
@@ -49,13 +49,13 @@ export function NotchedDivider({
     >
       <motion.div
         style={prefersReducedMotion ? undefined : { x }}
-        className={`-mx-10 ${flipX ? "-scale-x-100" : ""}`}
+        className={`-mx-12 ${flipX ? "-scale-x-100" : ""}`}
       >
         <svg
           viewBox="0 0 1526 129"
           fill="none"
           preserveAspectRatio="none"
-          className="block h-[72px] w-[calc(100%+80px)] sm:h-[104px]"
+          className="block h-[72px] w-[calc(100%+96px)] sm:h-[104px]"
         >
           {hasGradient && (
             <defs>

@@ -68,7 +68,7 @@ export function ApproachSection() {
               <div className="mt-6 space-y-5 sm:mt-8 sm:space-y-7">
                 <ScrollCharReveal
                   baseOpacity={0.2}
-                  offset={["start 0.92", "center 0.5"]}
+                  offset={["start 0.88", "end 0.42"]}
                   className="text-[16px] leading-[1.6] sm:text-[24px] sm:leading-[1.42]"
                   segments={[
                     {
@@ -80,7 +80,7 @@ export function ApproachSection() {
 
                 <ScrollCharReveal
                   baseOpacity={0.14}
-                  offset={["start 0.92", "center 0.5"]}
+                  offset={["start 0.88", "end 0.42"]}
                   className="text-[16px] leading-[1.6] sm:text-[24px] sm:leading-[1.42]"
                   segments={[
                     {

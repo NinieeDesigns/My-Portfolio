@@ -92,7 +92,7 @@ export function GradualBottomBlur() {
 export function BlurFade({
   children,
   delay = 0,
-  yOffset = 14,
+  yOffset = 20,
   className = "",
 }: {
   children: React.ReactNode;
@@ -108,11 +108,11 @@ export function BlurFade({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: yOffset, filter: "blur(8px)" }}
+      initial={{ opacity: 0, y: yOffset, filter: "blur(6px)" }}
       whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-      viewport={{ once: true, amount: 0.15 }}
+      viewport={{ once: true, amount: 0.1, margin: "0px 0px -36px 0px" }}
       transition={{
-        duration: 0.55,
+        duration: 0.62,
         delay,
         ease: [0.22, 1, 0.36, 1],
       }}
@@ -261,13 +261,13 @@ export function ClipRevealPanel({
   const prefersReducedMotion = useReducedMotion();
   const { scrollYProgress } = useScroll({
     target: ref,
-    offset: ["start 0.94", "start 0.45"],
+    offset: ["start 0.92", "start 0.35"],
   });
 
   const clipPath = useTransform(
     scrollYProgress,
     [0, 1],
-    ["inset(4% 4% 4% 4% round 20px)", "inset(0% 0% 0% 0% round 0px)"]
+    ["inset(5% 4% 5% 4% round 22px)", "inset(0% 0% 0% 0% round 0px)"]
   );
 
   if (prefersReducedMotion) {

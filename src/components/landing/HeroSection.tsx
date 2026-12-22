@@ -192,7 +192,7 @@ export function HeroSection() {
       <BlurFade delay={0.14} yOffset={14} className="mt-5 space-y-5 sm:mt-6 sm:space-y-6">
         <ScrollCharReveal
           baseOpacity={0.34}
-          offset={["start 0.95", "center 0.38"]}
+          offset={["start 0.96", "center 0.25"]}
           className="text-[16px] leading-[1.6] tracking-[-0.01em] sm:text-[24px] sm:leading-[1.42]"
           segments={[
             { text: "I " },
@@ -207,7 +207,7 @@ export function HeroSection() {
 
         <ScrollCharReveal
           baseOpacity={0.34}
-          offset={["start 0.95", "center 0.5"]}
+          offset={["start 0.96", "center 0.38"]}
           className="text-[16px] leading-[1.6] tracking-[-0.01em] sm:text-[24px] sm:leading-[1.42]"
           segments={[
             { text: "5 years of experience,", highlight: true },

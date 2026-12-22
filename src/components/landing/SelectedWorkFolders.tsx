@@ -23,7 +23,7 @@ function WashiTape({
       height="30"
       viewBox="0 0 70 30"
       fill="none"
-      className={`pointer-events-none absolute z-10 w-[50px] sm:w-[70px] ${posClass}`}
+      className={`pointer-events-none absolute z-10 w-[48px] sm:w-[70px] ${posClass}`}
     >
       <path
         d="M3 4L67 2L64 26L1 28L3 4Z"
@@ -35,49 +35,43 @@ function WashiTape({
 }
 
 export function SelectedWorkFolders() {
-  // Evenly distributed 5 tab slots on desktop; stepped tabs on mobile
-  const desktopLeftPcts = [2.5, 21.65, 40.8, 59.95, 79.1];
-  const mobileLeftPcts = [4, 15, 26, 37, 48];
+  // Unified evenly distributed 5-tab row across mobile & desktop
+  const tabLeftPcts = [2.5, 21.65, 40.8, 59.95, 79.1];
 
   return (
     <section
       id="work"
-      className="mx-auto w-full max-w-[796px] scroll-mt-0 px-5 pb-14 pt-10 sm:px-0 sm:pb-0 sm:pt-12"
+      className="mx-auto w-full max-w-[796px] scroll-mt-0 px-5 pb-6 pt-8 sm:px-0 sm:pb-0 sm:pt-12"
     >
-      {/* Mobile heading (< md) */}
-      <div className="mb-14 md:hidden">
-        <h2 className="font-akaya text-[32px] leading-[1.15] text-[#f4f4f4]">
-          Selected work
-        </h2>
-      </div>
-
-      {/* Shared sticky track: Heading (48..104) and Cards (210..551) lock and unlock in 1:1 sync */}
-      <div className="relative md:pt-[162px]">
-        {/* Desktop sticky heading track: bottom-[447px] = 551 - 104 */}
-        <div className="pointer-events-none absolute inset-x-0 bottom-[447px] top-0 z-20 hidden md:block">
-          <div className="pointer-events-auto sticky top-[48px] flex h-[56px] items-center">
-            <h2 className="font-akaya text-[48px] leading-[56px] text-[#f4f4f4]">
+      {/*
+        Shared synchronized sticky track on BOTH mobile & desktop:
+        - Mobile: Heading (24..64, h=40) & Cards (120..568, h=448) -> pt-[96px], bottom-[504px]
+        - Desktop: Heading (48..104, h=56) & Cards (210..551, h=341) -> md:pt-[162px], md:bottom-[447px]
+      */}
+      <div className="relative pt-[96px] md:pt-[162px]">
+        <div className="pointer-events-none absolute inset-x-0 bottom-[504px] top-0 z-20 md:bottom-[447px]">
+          <div className="pointer-events-auto sticky top-[24px] flex h-[40px] items-center md:top-[48px] md:h-[56px]">
+            <h2 className="font-akaya text-[32px] leading-[40px] text-[#f4f4f4] md:text-[48px] md:leading-[56px]">
               Selected work
             </h2>
           </div>
         </div>
 
         {/* Pure flex-gap column (no space-y margin on cards) so all 5 cards unstick together */}
-        <div className="relative flex flex-col gap-14 md:gap-12">
+        <div className="relative flex flex-col gap-10 md:gap-12">
           {PROJECTS.map((project, index) => {
-            const dLeft = desktopLeftPcts[index] ?? 2.5;
-            const mLeft = mobileLeftPcts[index] ?? 4;
+            const leftPct = tabLeftPcts[index] ?? 2.5;
 
             return (
               <article
                 key={project.slug}
                 style={{ zIndex: 10 + index }}
-                className="relative m-0 md:sticky md:top-[210px]"
+                className="sticky top-[120px] m-0 md:top-[210px]"
               >
-                {/* Mobile stepped folder tab */}
+                {/* Unified 5-tab row visible side-by-side when stacked on both mobile & desktop */}
                 <div
-                  style={{ left: `${mLeft}%` }}
-                  className="pointer-events-none absolute -top-[36px] z-10 w-[86px] md:hidden"
+                  style={{ left: `${leftPct}%` }}
+                  className="pointer-events-none absolute -top-[27px] z-10 w-[18.4%] md:-top-[62px]"
                 >
                   <svg
                     viewBox="0 0 159 71"
@@ -91,44 +85,21 @@ export function SelectedWorkFolders() {
                   </svg>
                   <span
                     style={{ color: project.tabColor }}
-                    className="font-akaya absolute inset-0 flex items-center justify-center pt-1 text-[26px] leading-none"
+                    className="font-akaya absolute inset-0 flex items-center justify-center pt-0.5 text-[21px] leading-none md:pt-1 md:text-[52px]"
                   >
                     {project.tabNumber}
                   </span>
                 </div>
 
-                {/* Desktop aligned 5-tab row */}
-                <div
-                  style={{ left: `${dLeft}%` }}
-                  className="pointer-events-none absolute -top-[62px] z-10 hidden w-[18.4%] md:block"
-                >
-                  <svg
-                    viewBox="0 0 159 71"
-                    fill="none"
-                    className="block h-auto w-full"
-                  >
-                    <path
-                      d="M22 4C24.5 1.5 28 0 31.6 0H127.4C131 0 134.5 1.5 137 4L159 71H0L22 4Z"
-                      fill="#333333"
-                    />
-                  </svg>
-                  <span
-                    style={{ color: project.tabColor }}
-                    className="font-akaya absolute inset-0 flex items-center justify-center pt-1 text-[52px] leading-none"
-                  >
-                    {project.tabNumber}
-                  </span>
-                </div>
-
-                {/* Folder Card Body */}
-                <div className="relative flex flex-col justify-between gap-7 rounded-[20px] bg-[#333333] p-5 shadow-[0_-10px_26px_rgba(0,0,0,0.28)] sm:p-8 md:h-[341px] md:flex-row md:items-center md:gap-10 md:px-[56px] md:py-[33px]">
-                  {/* Left Copy + CTA (exact Figma 414:3612 copy & 18px description) */}
-                  <div className="flex max-w-[300px] flex-col justify-between gap-6 md:gap-8">
-                    <div className="space-y-2.5">
+                {/* Fixed-height Folder Card Body (448px mobile / 341px desktop) */}
+                <div className="relative flex h-[448px] flex-col justify-between gap-4 rounded-[20px] bg-[#333333] p-5 shadow-[0_-10px_26px_rgba(0,0,0,0.28)] sm:p-8 md:h-[341px] md:flex-row md:items-center md:gap-10 md:px-[56px] md:py-[33px]">
+                  {/* Left Copy + CTA (exact Figma 414:3612 copy & 18px desktop description) */}
+                  <div className="flex max-w-[300px] flex-col justify-between gap-3.5 md:gap-8">
+                    <div className="space-y-2">
                       <h3 className="text-[24px] font-medium leading-[1.2] text-[#f4f4f4] sm:text-[32px]">
                         {project.title}
                       </h3>
-                      <p className="text-[15px] leading-[1.5] text-[#c1c1c1] sm:text-[18px] sm:leading-[26px]">
+                      <p className="text-[14.5px] leading-[1.45] text-[#c1c1c1] sm:text-[18px] sm:leading-[26px]">
                         {project.landingShortDescription}
                       </p>
                     </div>
@@ -136,7 +107,7 @@ export function SelectedWorkFolders() {
                     <div>
                       <Link
                         href={`/work/${project.slug}`}
-                        className="inline-flex h-[44px] items-center justify-center rounded-[15px] bg-[#f9f9f9] px-6 font-jakarta text-[15px] font-semibold text-[#333333] transition-[transform,background-color] duration-200 ease-out hover:-translate-y-0.5 hover:bg-white active:scale-[0.98] sm:h-[48px] sm:px-7 sm:text-[16px]"
+                        className="inline-flex h-[42px] items-center justify-center rounded-[15px] bg-[#f9f9f9] px-5 font-jakarta text-[14px] font-semibold text-[#333333] transition-[transform,background-color] duration-200 ease-out hover:-translate-y-0.5 hover:bg-white active:scale-[0.98] sm:h-[48px] sm:px-7 sm:text-[16px]"
                       >
                         View Case Study
                       </Link>
@@ -152,7 +123,7 @@ export function SelectedWorkFolders() {
                     <WashiTape color={project.tabColor} position="top-left" />
                     <WashiTape color={project.tabColor} position="bottom-right" />
 
-                    <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[14px] bg-[#252525] md:aspect-auto md:h-[275px]">
+                    <div className="relative h-[205px] w-full overflow-hidden rounded-[14px] bg-[#252525] md:h-[275px]">
                       <img
                         src={project.landingImage}
                         alt={project.landingAlt}
@@ -168,8 +139,8 @@ export function SelectedWorkFolders() {
             );
           })}
 
-          {/* Subtle desktop dwell beat (48px gap + 32px spacer = 80px) so all 5 tabs sit flush before scrolling off */}
-          <div aria-hidden="true" className="hidden h-[32px] shrink-0 md:block" />
+          {/* Subtle dwell beat so all 5 balanced tabs sit flush before scrolling off */}
+          <div aria-hidden="true" className="h-[24px] shrink-0 md:h-[32px]" />
         </div>
       </div>
     </section>

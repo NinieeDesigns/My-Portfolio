@@ -9,20 +9,22 @@ interface SkillPillSpec {
   label: string;
   color: string;
   desktopCol: number;
+  mobileCol: number;
   restAngle: number;
+  mobileAngle: number;
 }
 
 const PILL_SPECS: SkillPillSpec[] = [
-  { label: "Visual Design", color: "#cb30e0", desktopCol: 0.16, restAngle: -0.09 },
-  { label: "User Research", color: "#cb30e0", desktopCol: 0.37, restAngle: 0.11 },
-  { label: "Problem solving", color: "#ff385c", desktopCol: 0.17, restAngle: -0.03 },
-  { label: "Creative Direction", color: "#0088ff", desktopCol: 0.2, restAngle: 0.04 },
-  { label: "Product thinking", color: "#00c3d0", desktopCol: 0.42, restAngle: -0.02 },
-  { label: "UX strategy", color: "#00c3d0", desktopCol: 0.65, restAngle: 0.05 },
-  { label: "Interface Design", color: "#f4f4f4", desktopCol: 0.67, restAngle: -0.04 },
-  { label: "AI Exploration", color: "#ff8d28", desktopCol: 0.74, restAngle: 0.06 },
-  { label: "Prototyping", color: "#ff8d28", desktopCol: 0.61, restAngle: -0.05 },
-  { label: "Design Systems", color: "#0088ff", desktopCol: 0.83, restAngle: 0.1 },
+  { label: "Visual Design", color: "#cb30e0", desktopCol: 0.16, mobileCol: 0.22, restAngle: -0.09, mobileAngle: -0.24 },
+  { label: "User Research", color: "#cb30e0", desktopCol: 0.37, mobileCol: 0.74, restAngle: 0.11, mobileAngle: 0.21 },
+  { label: "Problem solving", color: "#ff385c", desktopCol: 0.17, mobileCol: 0.46, restAngle: -0.03, mobileAngle: -0.16 },
+  { label: "Creative Direction", color: "#0088ff", desktopCol: 0.2, mobileCol: 0.2, restAngle: 0.04, mobileAngle: 0.26 },
+  { label: "Product thinking", color: "#00c3d0", desktopCol: 0.42, mobileCol: 0.68, restAngle: -0.02, mobileAngle: -0.19 },
+  { label: "UX strategy", color: "#00c3d0", desktopCol: 0.65, mobileCol: 0.35, restAngle: 0.05, mobileAngle: 0.17 },
+  { label: "Interface Design", color: "#f4f4f4", desktopCol: 0.67, mobileCol: 0.78, restAngle: -0.04, mobileAngle: -0.25 },
+  { label: "AI Exploration", color: "#ff8d28", desktopCol: 0.74, mobileCol: 0.5, restAngle: 0.06, mobileAngle: 0.22 },
+  { label: "Prototyping", color: "#ff8d28", desktopCol: 0.61, mobileCol: 0.27, restAngle: -0.05, mobileAngle: -0.15 },
+  { label: "Design Systems", color: "#0088ff", desktopCol: 0.83, mobileCol: 0.7, restAngle: 0.1, mobileAngle: 0.2 },
 ];
 
 const FIXED_DT = 1000 / 120;
@@ -85,9 +87,9 @@ export function WorkPhysicsTray() {
     const stageH = stage.clientHeight || 418;
     const isSmall = stageW < 520;
 
-    const { Engine, World, Bodies, Constraint, Events, Sleeping } = Matter;
+    const { Engine, World, Bodies, Body, Constraint, Events, Sleeping } = Matter;
     const engine = Engine.create({
-      gravity: { x: 0, y: isSmall ? 1.0 : 1.05, scale: 0.001 },
+      gravity: { x: 0, y: 1.05, scale: 0.001 },
       enableSleeping: true,
       positionIterations: 10,
       velocityIterations: 8,
@@ -100,21 +102,21 @@ export function WorkPhysicsTray() {
       stageH + wallThick / 2,
       stageW + wallThick * 2,
       wallThick,
-      { isStatic: true, restitution: isSmall ? 0.12 : 0.14, friction: 0.75 }
+      { isStatic: true, restitution: isSmall ? 0.2 : 0.14, friction: isSmall ? 0.5 : 0.75 }
     );
     const leftWall = Bodies.rectangle(
       -wallThick / 2,
       stageH / 2,
       wallThick,
       stageH * 4,
-      { isStatic: true, restitution: 0.16, friction: 0.4 }
+      { isStatic: true, restitution: 0.2, friction: 0.4 }
     );
     const rightWall = Bodies.rectangle(
       stageW + wallThick / 2,
       stageH / 2,
       wallThick,
       stageH * 4,
-      { isStatic: true, restitution: 0.16, friction: 0.4 }
+      { isStatic: true, restitution: 0.2, friction: 0.4 }
     );
 
     World.add(engine.world, [floor, leftWall, rightWall]);
@@ -130,21 +132,28 @@ export function WorkPhysicsTray() {
 
     const pillBodies = PILL_SPECS.map((spec, idx) => {
       const { w, h } = pillSizes[idx];
-      const col = isSmall ? (idx % 2 === 0 ? 0.28 : 0.72) : spec.desktopCol;
+      const col = isSmall ? spec.mobileCol : spec.desktopCol;
       const targetX = stageW * col;
       const x = Math.max(w / 2 + 6, Math.min(stageW - w / 2 - 6, targetX));
       const y = isSmall
-        ? -h * 0.55 - idx * (h + 12)
+        ? -h * 0.55 - idx * (h + 14)
         : -h * 0.55 - Math.floor(idx / 3) * (h + 22) - (idx % 2) * 14;
 
-      return Bodies.rectangle(x, y, w, h, {
+      const body = Bodies.rectangle(x, y, w, h, {
         chamfer: { radius: Math.min(isSmall ? 12 : 18, Math.floor(h / 2) - 1) },
-        restitution: isSmall ? 0.12 : 0.16,
-        friction: isSmall ? 0.7 : 0.6,
-        frictionStatic: 0.85,
-        frictionAir: isSmall ? 0.026 : 0.022,
-        angle: spec.restAngle * (isSmall ? 0.35 : 0.75),
+        restitution: isSmall ? 0.22 : 0.16,
+        friction: isSmall ? 0.42 : 0.6,
+        frictionStatic: isSmall ? 0.65 : 0.85,
+        frictionAir: isSmall ? 0.018 : 0.022,
+        angle: isSmall ? spec.mobileAngle : spec.restAngle * 0.75,
       });
+
+      if (isSmall) {
+        Body.setAngularVelocity(body, (idx % 2 === 0 ? 1 : -1) * 0.035);
+        Body.setVelocity(body, { x: idx % 2 === 0 ? 0.6 : -0.6, y: 0 });
+      }
+
+      return body;
     });
 
     World.add(engine.world, pillBodies);
@@ -292,7 +301,7 @@ export function WorkPhysicsTray() {
         </h2>
       </BlurFade>
 
-      <div className="relative h-[286px] w-full select-none sm:h-[475px]">
+      <div className="relative h-[315px] w-full select-none sm:h-[475px]">
         {/* Crisp non-stretched SVG dashed blueprint frame overhanging all 4 corners */}
         <svg
           aria-hidden="true"
