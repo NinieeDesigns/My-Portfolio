@@ -5,6 +5,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { FileText, Volume2 } from "lucide-react";
 import { PROFILE } from "@/data/portfolio";
 import { toggleCleanPronunciation } from "@/lib/cleanAudio";
+import { useThemeAndSound } from "@/components/ThemeAndSoundProvider";
 import { BlurFade, ScrollCharReveal } from "./MotionPrimitives";
 
 function LinkedInIcon() {
@@ -44,6 +45,7 @@ function InstagramIcon() {
 export function HeroSection() {
   const [playing, setPlaying] = useState(false);
   const prefersReducedMotion = useReducedMotion();
+  const { openEmailCompose } = useThemeAndSound();
 
   const handlePlay = () => {
     toggleCleanPronunciation(PROFILE.audioSrc, setPlaying);
@@ -124,6 +126,7 @@ export function HeroSection() {
             </a>
             <a
               href={`mailto:${PROFILE.email}`}
+              onClick={openEmailCompose}
               className="inline-flex min-h-[44px] items-center transition-colors duration-200 hover:text-[#cb30e0]"
             >
               Email

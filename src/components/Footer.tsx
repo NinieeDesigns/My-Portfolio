@@ -4,9 +4,11 @@ import React, { useState } from "react";
 import { ArrowUp, Check, Copy, Mail } from "lucide-react";
 import { PROFILE } from "@/data/portfolio";
 import { LiveClock } from "./LiveClock";
+import { useThemeAndSound } from "./ThemeAndSoundProvider";
 
 export function Footer() {
   const [copied, setCopied] = useState(false);
+  const { openEmailCompose } = useThemeAndSound();
 
   const handleCopy = () => {
     navigator.clipboard?.writeText(PROFILE.email).catch(() => {});
@@ -34,6 +36,7 @@ export function Footer() {
           <div className="flex flex-wrap items-center gap-3 lg:col-span-5 lg:justify-end">
             <a
               href={`mailto:${PROFILE.email}`}
+              onClick={openEmailCompose}
               className="inline-flex min-h-[44px] items-center gap-2 rounded-[8px] bg-[var(--accent)] px-5 py-2.5 text-sm font-medium text-[var(--accent-ink)] transition-opacity duration-200 hover:opacity-90 active:translate-y-px"
             >
               <Mail className="h-4 w-4" aria-hidden="true" />

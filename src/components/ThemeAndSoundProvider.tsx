@@ -5,8 +5,11 @@ import React, {
   useCallback,
   useContext,
   useEffect,
+  useRef,
   useState,
 } from "react";
+import { Check, X } from "lucide-react";
+import { PROFILE } from "@/data/portfolio";
 import { toggleCleanPronunciation } from "@/lib/cleanAudio";
 import { playClickSound } from "@/lib/clickSound";
 
@@ -21,6 +24,7 @@ interface ThemeAndSoundContextValue {
   setCommandOpen: React.Dispatch<React.SetStateAction<boolean>>;
   playPronunciation: () => void;
   registerPronunciationTrigger: (fn: () => void) => void;
+  openEmailCompose: (e?: React.MouseEvent<HTMLAnchorElement>) => void;
 }
 
 const ThemeAndSoundContext = createContext<ThemeAndSoundContextValue | null>(
@@ -38,6 +42,16 @@ export function ThemeAndSoundProvider({
   const [pronunciationFn, setPronunciationFn] = useState<(() => void) | null>(
     null
   );
+  const [emailToastOpen, setEmailToastOpen] = useState(false);
+  const toastTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     setMounted(true);
@@ -106,6 +120,36 @@ export function ThemeAndSoundProvider({
     toggleCleanPronunciation("/media/audio/name-pronunciation.m4a", () => {});
   }, [pronunciationFn]);
 
+  const openEmailCompose = useCallback(
+    (e?: React.MouseEvent<HTMLAnchorElement>) => {
+      navigator.clipboard?.writeText(PROFILE.email).catch(() => {});
+      setEmailToastOpen(true);
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+      toastTimerRef.current = window.setTimeout(() => {
+        setEmailToastOpen(false);
+        toastTimerRef.current = null;
+      }, 5500);
+
+      const isCoarsePointer =
+        typeof window !== "undefined" &&
+        window.matchMedia("(pointer: coarse)").matches;
+
+      if (!isCoarsePointer) {
+        e?.preventDefault();
+        window.open(
+          `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(
+            PROFILE.email
+          )}`,
+          "_blank",
+          "noopener,noreferrer"
+        );
+      }
+    },
+    []
+  );
+
   return (
     <ThemeAndSoundContext.Provider
       value={{
@@ -117,9 +161,36 @@ export function ThemeAndSoundProvider({
         setCommandOpen,
         playPronunciation,
         registerPronunciationTrigger,
+        openEmailCompose,
       }}
     >
       {children}
+      {emailToastOpen && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-5 left-1/2 z-[100] flex -translate-x-1/2 items-center gap-3 rounded-[14px] border border-[#4a4a4a] bg-[#2c2c2c] px-4 py-2.5 text-[14px] text-[#f4f4f4] shadow-[0_12px_32px_rgba(0,0,0,0.45)]"
+        >
+          <Check className="h-4 w-4 shrink-0 text-[#00c3d0]" aria-hidden="true" />
+          <span className="whitespace-nowrap">
+            Copied {PROFILE.email}
+          </span>
+          <a
+            href={`mailto:${PROFILE.email}`}
+            className="whitespace-nowrap font-medium text-[#00c3d0] underline-offset-2 hover:underline"
+          >
+            Mail app
+          </a>
+          <button
+            type="button"
+            onClick={() => setEmailToastOpen(false)}
+            aria-label="Dismiss notification"
+            className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[#b0b0b0] transition-colors hover:bg-[#3a3a3a] hover:text-white"
+          >
+            <X className="h-3.5 w-3.5" aria-hidden="true" />
+          </button>
+        </div>
+      )}
     </ThemeAndSoundContext.Provider>
   );
 }
