@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { FileText, Volume2 } from "lucide-react";
 import { PROFILE } from "@/data/portfolio";
@@ -44,8 +44,24 @@ function InstagramIcon() {
 
 export function HeroSection() {
   const [playing, setPlaying] = useState(false);
+  const [spinCount, setSpinCount] = useState(0);
+  const lastSpinRef = useRef(0);
   const prefersReducedMotion = useReducedMotion();
   const { openEmailCompose } = useThemeAndSound();
+
+  const handleAvatarHover = () => {
+    if (prefersReducedMotion) return;
+    if (
+      typeof window !== "undefined" &&
+      !window.matchMedia("(hover: hover) and (pointer: fine)").matches
+    ) {
+      return;
+    }
+    const now = performance.now();
+    if (now - lastSpinRef.current < 450) return;
+    lastSpinRef.current = now;
+    setSpinCount((c) => c + 1);
+  };
 
   const handlePlay = () => {
     toggleCleanPronunciation(PROFILE.audioSrc, setPlaying);
@@ -91,24 +107,52 @@ export function HeroSection() {
 
   return (
     <section className="mx-auto w-full max-w-[796px] px-5 pb-10 pt-7 sm:px-0 sm:pb-20 sm:pt-16">
-      {/* Top Bar: Avatar + Nav (stacked cleanly on mobile per reference, split row on desktop) */}
-      <BlurFade delay={0.02} yOffset={10}>
-        <header className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+      {/* Top Bar: 3D Coin-Flip Avatar + Nav (stacked cleanly on mobile, split row on desktop) */}
+      <header className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+        <div
+          data-hero-avatar="true"
+          data-cursor="pointer"
+          onMouseEnter={handleAvatarHover}
+          style={{ perspective: 900 }}
+          className="h-[60px] w-[60px] shrink-0 sm:h-[100px] sm:w-[100px]"
+        >
           <motion.div
-            data-hero-avatar="true"
-            whileHover={prefersReducedMotion ? undefined : { scale: 1.06, rotate: -2 }}
-            transition={{ type: "spring", stiffness: 320, damping: 20 }}
-            className="h-[60px] w-[60px] shrink-0 overflow-hidden rounded-full border-[3px] border-[#00c3d0] bg-[#e5e5e5] sm:h-[100px] sm:w-[100px] sm:border-4"
+            animate={prefersReducedMotion ? undefined : { rotateY: spinCount * 360 }}
+            transition={{ duration: 0.78, ease: [0.22, 1, 0.36, 1] }}
+            style={{ transformStyle: "preserve-3d" }}
+            className="relative h-full w-full"
           >
-            <img
-              src={PROFILE.avatarSrc}
-              alt="Portrait of Aniebiet Peter"
-              width={100}
-              height={100}
-              className="h-full w-full object-cover"
-            />
-          </motion.div>
+            {/* Front coin face: circular cyan-ringed portrait */}
+            <div
+              style={{ backfaceVisibility: "hidden" }}
+              className="absolute inset-0 overflow-hidden rounded-full border-[3px] border-[#00c3d0] bg-[#e5e5e5] sm:border-4"
+            >
+              <img
+                src={PROFILE.avatarSrc}
+                alt="Portrait of Aniebiet Peter"
+                width={100}
+                height={100}
+                className="h-full w-full object-cover"
+              />
+            </div>
 
+            {/* Back coin face: studio monogram revealed mid-spin */}
+            <div
+              aria-hidden="true"
+              style={{
+                backfaceVisibility: "hidden",
+                transform: "rotateY(180deg)",
+              }}
+              className="absolute inset-0 flex items-center justify-center rounded-full border-[3px] border-[#00c3d0] bg-[#232323] sm:border-4"
+            >
+              <span className="font-akaya text-[26px] leading-none text-[#ffcc00] sm:text-[42px]">
+                A
+              </span>
+            </div>
+          </motion.div>
+        </div>
+
+        <BlurFade waitForLoader delay={0.04} yOffset={12}>
           <nav
             aria-label="Primary navigation"
             className="font-alan flex items-center gap-6 text-[15px] font-medium text-[#b8b8b8] sm:font-akaya sm:gap-12 sm:text-[20px] sm:font-normal sm:text-[#dbdbdb]"
@@ -141,8 +185,8 @@ export function HeroSection() {
               Email
             </a>
           </nav>
-        </header>
-      </BlurFade>
+        </BlurFade>
+      </header>
 
       {/* Dashed divider break below mobile nav */}
       <div
@@ -151,7 +195,7 @@ export function HeroSection() {
       />
 
       {/* Greeting + Pronunciation directly beside the sound button */}
-      <BlurFade delay={0.08} yOffset={12} className="mt-1 sm:mt-8">
+      <BlurFade waitForLoader delay={0.1} yOffset={14} className="mt-1 sm:mt-8">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[16px] leading-[1.35] sm:gap-x-2.5 sm:text-[24px]">
           <span className="whitespace-nowrap font-medium text-[#ffcc00]">
             I’m Aniebiet Peter,
@@ -190,7 +234,7 @@ export function HeroSection() {
       </BlurFade>
 
       {/* Hero Narrative with Framer Per-Character Scroll Reveal */}
-      <BlurFade delay={0.14} yOffset={14} className="mt-5 space-y-5 sm:mt-6 sm:space-y-6">
+      <BlurFade waitForLoader delay={0.18} yOffset={16} className="mt-5 space-y-5 sm:mt-6 sm:space-y-6">
         <ScrollCharReveal
           baseOpacity={0.34}
           offset={["start 0.96", "center 0.25"]}
@@ -220,7 +264,7 @@ export function HeroSection() {
       </BlurFade>
 
       {/* Social & Resume Pill Row (wraps 3+2 neatly on 390px phone) */}
-      <BlurFade delay={0.22} yOffset={14} className="mt-6 sm:mt-10">
+      <BlurFade waitForLoader delay={0.26} yOffset={16} className="mt-6 sm:mt-10">
         <div className="flex flex-wrap items-center gap-[10px] sm:gap-[16px]">
           {pills.map((pill) => (
             <a

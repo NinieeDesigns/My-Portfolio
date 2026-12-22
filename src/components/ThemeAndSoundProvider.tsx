@@ -11,7 +11,12 @@ import React, {
 import { Check, X } from "lucide-react";
 import { PROFILE } from "@/data/portfolio";
 import { toggleCleanPronunciation } from "@/lib/cleanAudio";
-import { playClickSound } from "@/lib/clickSound";
+import {
+  playClickSound,
+  playHoverSound,
+  playLinkPressSound,
+  unlockSoundContext,
+} from "@/lib/clickSound";
 
 type Theme = "light" | "dark";
 
@@ -25,6 +30,8 @@ interface ThemeAndSoundContextValue {
   playPronunciation: () => void;
   registerPronunciationTrigger: (fn: () => void) => void;
   openEmailCompose: (e?: React.MouseEvent<HTMLAnchorElement>) => void;
+  loaderReady: boolean;
+  setLoaderReady: (ready: boolean) => void;
 }
 
 const ThemeAndSoundContext = createContext<ThemeAndSoundContextValue | null>(
@@ -42,8 +49,14 @@ export function ThemeAndSoundProvider({
   const [pronunciationFn, setPronunciationFn] = useState<(() => void) | null>(
     null
   );
+  const [loaderReady, setLoaderReadyState] = useState(true);
   const [emailToastOpen, setEmailToastOpen] = useState(false);
   const toastTimerRef = useRef<number | null>(null);
+  const lastHoverTickRef = useRef<number>(0);
+
+  const setLoaderReady = useCallback((ready: boolean) => {
+    setLoaderReadyState(ready);
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -66,21 +79,72 @@ export function ThemeAndSoundProvider({
     }
   }, []);
 
-  // Subtle tactile click sound on interactive UI presses (skipped on voice button)
+  // jordanstella.com-inspired hover ticks & woody clicks across interactive UI
   useEffect(() => {
-    const onPointerDown = (e: PointerEvent) => {
+    const INTERACTIVE_SELECTOR =
+      'a, button, [role="button"], [data-hero-avatar="true"], .physics-pill';
+
+    const onUnlock = () => unlockSoundContext();
+
+    const onPointerOver = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
       const target = e.target;
       if (!(target instanceof Element)) return;
       if (target.closest('[data-no-click-sound="true"]')) return;
-      const interactive = target.closest(
-        'a, button, [role="button"], .physics-pill'
-      );
+
+      const interactive = target.closest(INTERACTIVE_SELECTOR);
+      if (!interactive) return;
+
+      // Ignore internal child node crossings inside the same interactive element
+      if (e.relatedTarget instanceof Node && interactive.contains(e.relatedTarget)) {
+        return;
+      }
+
+      if (e.timeStamp - lastHoverTickRef.current < 85) return;
+      lastHoverTickRef.current = e.timeStamp;
+
+      const parent = interactive.parentElement;
+      const siblingIndex = parent
+        ? Array.from(parent.children).indexOf(interactive)
+        : 0;
+      playHoverSound(siblingIndex);
+    };
+
+    const onPointerDown = (e: PointerEvent) => {
+      unlockSoundContext();
+      const target = e.target;
+      if (!(target instanceof Element)) return;
+      if (target.closest('[data-no-click-sound="true"]')) return;
+
+      const link = target.closest("a");
+      if (link && e.button === 0) {
+        playLinkPressSound();
+        return;
+      }
+
+      const tab = target.closest('[role="tab"]');
+      if (tab) {
+        playClickSound(true);
+        return;
+      }
+
+      const interactive = target.closest('button, [role="button"], .physics-pill');
       if (interactive) {
-        playClickSound();
+        playClickSound(false);
       }
     };
+
+    document.addEventListener("pointerover", onPointerOver, { passive: true });
     document.addEventListener("pointerdown", onPointerDown, { passive: true });
-    return () => document.removeEventListener("pointerdown", onPointerDown);
+    document.addEventListener("pointerup", onUnlock, { passive: true, once: true });
+    document.addEventListener("keydown", onUnlock, { passive: true, once: true });
+
+    return () => {
+      document.removeEventListener("pointerover", onPointerOver);
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("pointerup", onUnlock);
+      document.removeEventListener("keydown", onUnlock);
+    };
   }, []);
 
   useEffect(() => {
@@ -162,6 +226,8 @@ export function ThemeAndSoundProvider({
         playPronunciation,
         registerPronunciationTrigger,
         openEmailCompose,
+        loaderReady,
+        setLoaderReady,
       }}
     >
       {children}

@@ -1,72 +1,95 @@
-let clickCtx: AudioContext | null = null;
+let audioCtx: AudioContext | null = null;
 
-function getClickContext(): AudioContext | null {
+function getAudioContext(): AudioContext | null {
   if (typeof window === "undefined") return null;
   const AudioCtx =
     window.AudioContext ||
     (window as unknown as { webkitAudioContext?: typeof AudioContext })
       .webkitAudioContext;
   if (!AudioCtx) return null;
-  if (!clickCtx) {
-    clickCtx = new AudioCtx();
+  if (!audioCtx) {
+    audioCtx = new AudioCtx();
   }
-  if (clickCtx.state === "suspended") {
-    clickCtx.resume().catch(() => {});
+  if (audioCtx.state === "suspended") {
+    audioCtx.resume().catch(() => {});
   }
-  return clickCtx;
+  return audioCtx;
 }
 
 /**
- * Crisp, soft mechanical click sound (~14ms, low gain) for tactile interactions.
+ * Lazily unlocks AudioContext on the first trusted user gesture.
  */
-export function playClickSound(): void {
+export function unlockSoundContext(): void {
   try {
-    const ctx = getClickContext();
+    getAudioContext();
+  } catch {
+    // Ignore autoplay/device audio restrictions
+  }
+}
+
+/**
+ * jordanstella.com-inspired procedural synthesis:
+ * "a dry paper attack over two short, pitched resonances" (1 : 2.76 woody overtone).
+ */
+function strike(hz: number, gain: number, decay: number, delay = 0): void {
+  try {
+    const ctx = getAudioContext();
     if (!ctx) return;
 
-    const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
+    const sr = ctx.sampleRate;
+    const duration = Math.max(0.02, decay * 7);
+    const frameCount = Math.ceil(sr * duration);
+    const buffer = ctx.createBuffer(1, frameCount, sr);
+    const data = buffer.getChannelData(0);
 
-    osc.type = "triangle";
-    osc.frequency.setValueAtTime(640, now);
-    osc.frequency.exponentialRampToValueAtTime(220, now + 0.014);
+    let prevNoise = 0;
+    const twoPi = Math.PI * 2;
 
-    gain.gain.setValueAtTime(0.055, now);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.016);
+    for (let i = 0; i < frameCount; i++) {
+      const t = i / sr;
+      const attack = Math.min(t / 0.001, 1);
+      const body =
+        (Math.sin(twoPi * hz * t) + 0.28 * Math.sin(twoPi * hz * 2.76 * t)) *
+        Math.exp(-t / decay);
+      prevNoise = 0.62 * prevNoise + 0.38 * (Math.random() * 2 - 1);
+      const paper = prevNoise * 2.1 * Math.exp(-t / 0.004);
+      data[i] = (body + paper) * attack * gain;
+    }
 
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-
-    osc.start(now);
-    osc.stop(now + 0.018);
+    const src = ctx.createBufferSource();
+    src.buffer = buffer;
+    src.connect(ctx.destination);
+    src.start(ctx.currentTime + delay);
   } catch {
     // Ignore autoplay/device audio errors gracefully
   }
 }
 
+const HOVER_SCALE_HZ = [660, 740, 880, 990, 1110];
+
+/**
+ * Ultra-short papery hover tick cycling pentatonic steps across sibling items.
+ */
+export function playHoverSound(stepIndex = 0): void {
+  const hz = HOVER_SCALE_HZ[Math.abs(stepIndex) % HOVER_SCALE_HZ.length];
+  strike(hz, 0.032, 0.009);
+}
+
+/**
+ * Warm woody single tap fired on link pointerdown before navigation.
+ */
+export function playLinkPressSound(): void {
+  strike(392, 0.074, 0.017);
+}
+
+/**
+ * Crisp two-layered mechanical-woody click (body tap + delayed high overtone tick).
+ */
+export function playClickSound(isTab = false): void {
+  strike(isTab ? 440 : 330, 0.074, 0.014);
+  strike(1046, 0.024, 0.007, 0.009);
+}
+
 export function playSoftTap(): void {
-  try {
-    const ctx = getClickContext();
-    if (!ctx) return;
-
-    const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-
-    osc.type = "sine";
-    osc.frequency.setValueAtTime(420, now);
-    osc.frequency.exponentialRampToValueAtTime(190, now + 0.012);
-
-    gain.gain.setValueAtTime(0.032, now);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.014);
-
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-
-    osc.start(now);
-    osc.stop(now + 0.016);
-  } catch {
-    // Ignore
-  }
+  strike(440, 0.032, 0.012);
 }

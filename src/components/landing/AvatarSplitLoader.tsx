@@ -3,25 +3,23 @@
 import React, { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { PROFILE } from "@/data/portfolio";
+import { useThemeAndSound } from "@/components/ThemeAndSoundProvider";
 
-const LOADER_WORKS = [
+const ALL_LOADER_WORKS = [
   { src: "/media/loader-ui/work-1.jpg", alt: "Fraqtion interface preview" },
   { src: "/media/loader-ui/work-2.jpg", alt: "Climify interface preview" },
   { src: "/media/loader-ui/work-3.jpg", alt: "VAIA Aviation interface preview" },
   { src: "/media/loader-ui/work-4.jpg", alt: "JelloStudio interface preview" },
   { src: "/media/loader-ui/work-5.jpg", alt: "Raise Robotics interface preview" },
-  { src: "/media/loader-ui/work-6.jpg", alt: "Orange Capitals interface preview" },
 ] as const;
 
 export function AvatarSplitLoader() {
   const [done, setDone] = useState(false);
+  const { setLoaderReady } = useThemeAndSound();
 
-  const rootRef = useRef<HTMLDivElement | null>(null);
   const backdropRef = useRef<HTMLDivElement | null>(null);
   const splitGroupRef = useRef<HTMLDivElement | null>(null);
-  const reelWindowRef = useRef<HTMLDivElement | null>(null);
-  const reelTrackRef = useRef<HTMLDivElement | null>(null);
-  const cardImgRefs = useRef<(HTMLImageElement | null)[]>([]);
+  const cardSlotRefs = useRef<(HTMLDivElement | null)[]>([]);
   const counterRef = useRef<HTMLSpanElement | null>(null);
   const wholeAvatarRef = useRef<HTMLDivElement | null>(null);
 
@@ -30,221 +28,232 @@ export function AvatarSplitLoader() {
       "(prefers-reduced-motion: reduce)"
     ).matches;
 
+    const htmlEl = document.documentElement;
+    const backdropNode = backdropRef.current;
+    const splitNode = splitGroupRef.current;
+    const wholeNode = wholeAvatarRef.current;
+    const counterNode = counterRef.current;
+
     if (prefersReducedMotion) {
-      document.documentElement.classList.remove("avatar-loader-active");
+      htmlEl.classList.remove("avatar-loader-active");
+      setLoaderReady(true);
       setDone(true);
       return;
     }
 
-    const htmlEl = document.documentElement;
     const prevOverflow = document.body.style.overflow;
     htmlEl.classList.add("avatar-loader-active");
     document.body.style.overflow = "hidden";
+    setLoaderReady(false);
 
     const vw = window.innerWidth || 1440;
     const vh = window.innerHeight || 900;
     const isMobile = vw < 640;
 
     const avatarD = isMobile ? 88 : 116;
-    const cardW = isMobile ? 86 : 132;
-    const cardGap = isMobile ? 6 : 8;
-    const maxReelW = isMobile
-      ? Math.min(vw - 112, 260)
-      : Math.min(vw - 180, 560);
-    const trackW =
-      LOADER_WORKS.length * cardW + (LOADER_WORKS.length - 1) * cardGap;
-    const maxScrollX = Math.max(0, trackW - maxReelW);
+    const visibleCount = isMobile ? 4 : 5;
+    const cardW = isMobile ? 60 : 108;
+    const cardGap = isMobile ? 5 : 8;
+
+    const activeSlots = cardSlotRefs.current
+      .slice(0, visibleCount)
+      .filter((el): el is HTMLDivElement => Boolean(el));
 
     const progressState = { value: 0 };
     const updateCounter = () => {
-      if (counterRef.current) {
-        counterRef.current.textContent = `${Math.round(progressState.value)}%`;
+      if (counterNode) {
+        counterNode.textContent = `${Math.round(progressState.value)}%`;
       }
     };
 
-    // Seed initial GPU states synchronously
-    gsap.set(splitGroupRef.current, { scale: 0.88, opacity: 1 });
-    gsap.set(reelWindowRef.current, { width: 0 });
-    gsap.set(reelTrackRef.current, { x: 0 });
-    gsap.set(cardImgRefs.current.filter(Boolean), { scale: 1.07 });
-    gsap.set(counterRef.current, { opacity: 1, y: 0 });
-    gsap.set(wholeAvatarRef.current, {
+    // Seed clean initial GPU states
+    gsap.set(splitNode, { scale: 0.88, opacity: 1 });
+    gsap.set(activeSlots, {
+      width: 0,
+      marginLeft: 0,
+      opacity: 0,
+      scale: 0.84,
+    });
+    gsap.set(counterNode, { opacity: 1, y: 0 });
+    gsap.set(wholeNode, {
       opacity: 0,
       xPercent: -50,
       yPercent: -50,
       x: 0,
       y: 0,
       scale: 1,
+      rotationY: 0,
+      transformPerspective: 900,
     });
-    gsap.set(backdropRef.current, { opacity: 1 });
+    gsap.set(backdropNode, { opacity: 1 });
+
+    const revealStart = 0.28;
+    const step = 0.26;
+    const cardDuration = 0.42;
+    const openEnd = revealStart + (visibleCount - 1) * step + cardDuration;
+    const holdEnd = openEnd + 0.3;
+    const closeDuration = 0.5;
+    const closeEnd = holdEnd + closeDuration + (visibleCount - 1) * 0.03;
 
     const tl = gsap.timeline({
       onComplete: () => {
         htmlEl.classList.remove("avatar-loader-active");
         document.body.style.overflow = prevOverflow;
+        setLoaderReady(true);
         setDone(true);
       },
     });
 
-    // Beat 1 (0.00 -> 0.30s): Center circular avatar eases in
-    tl.to(splitGroupRef.current, {
+    // Beat 1 (0.00 -> 0.28s): Center circular avatar eases in
+    tl.to(splitNode, {
       scale: 1,
-      duration: 0.3,
+      duration: 0.28,
       ease: "power3.out",
-    })
-      // Beat 2 (0.30 -> 1.90s): Avatar halves divide to reveal smooth UI work reel
-      .to(
-        reelWindowRef.current,
+    });
+
+    // Beat 2: Highlighted UI photos expand ONE BY ONE from the center outward
+    activeSlots.forEach((slot, idx) => {
+      const startTime = revealStart + idx * step;
+      tl.to(
+        slot,
         {
-          width: maxReelW,
-          duration: 1.15,
-          ease: "power3.inOut",
-        },
-        0.3
-      )
-      .to(
-        reelTrackRef.current,
-        {
-          x: -maxScrollX,
-          duration: 1.55,
-          ease: "power2.inOut",
-        },
-        0.35
-      )
-      .to(
-        cardImgRefs.current.filter(Boolean),
-        {
+          width: cardW,
+          marginLeft: idx === 0 ? 0 : cardGap,
+          opacity: 1,
           scale: 1,
-          duration: 1.25,
-          ease: "power2.out",
-          stagger: 0.06,
+          duration: cardDuration,
+          ease: "power3.out",
         },
-        0.32
-      )
-      .to(
-        progressState,
-        {
-          value: 100,
-          duration: 1.58,
-          ease: "power2.inOut",
-          onUpdate: updateCounter,
-        },
-        0.3
-      )
-      // Beat 3 (1.90 -> 2.18s): Brief hold at 100%
-      .to({}, { duration: 0.28 })
-      // Beat 4 (2.18 -> 2.72s): Close halves back into complete circular avatar
-      .to(
-        counterRef.current,
-        {
-          opacity: 0,
-          y: 6,
-          duration: 0.2,
-          ease: "power2.out",
-        },
-        2.18
-      )
-      .to(
-        reelWindowRef.current,
+        startTime
+      );
+    });
+
+    tl.to(
+      progressState,
+      {
+        value: 100,
+        duration: openEnd - revealStart,
+        ease: "power2.inOut",
+        onUpdate: updateCounter,
+      },
+      revealStart
+    );
+
+    // Beat 3: Brief hold at 100%
+    tl.to({}, { duration: 0.3 }, openEnd);
+
+    // Beat 4: Fade counter & collapse cards cleanly back into the circular avatar
+    tl.to(
+      counterNode,
+      {
+        opacity: 0,
+        y: 6,
+        duration: 0.2,
+        ease: "power2.out",
+      },
+      holdEnd
+    );
+
+    for (let idx = visibleCount - 1; idx >= 0; idx--) {
+      const slot = activeSlots[idx];
+      const reverseOrder = visibleCount - 1 - idx;
+      tl.to(
+        slot,
         {
           width: 0,
-          duration: 0.54,
+          marginLeft: 0,
+          opacity: 0,
+          scale: 0.88,
+          duration: closeDuration,
           ease: "power3.inOut",
         },
-        2.18
-      )
-      .to(
-        reelTrackRef.current,
-        {
-          x: -maxScrollX * 0.5,
-          duration: 0.54,
-          ease: "power3.inOut",
-        },
-        2.18
-      )
-      // Beat 5 (2.72 -> 3.45s): Swap to single unified avatar & fly straight into hero spot
-      .call(
-        () => {
-          const splitEl = splitGroupRef.current;
-          const wholeEl = wholeAvatarRef.current;
-          const backdropEl = backdropRef.current;
-          if (!wholeEl || !backdropEl) return;
+        holdEnd + reverseOrder * 0.03
+      );
+    }
 
-          if (splitEl) splitEl.style.opacity = "0";
-          wholeEl.style.opacity = "1";
+    // Beat 5: Swap at dead center to 3D coin avatar, trigger Hero entrance & flip home
+    tl.call(
+      () => {
+        if (!wholeNode || !backdropNode) return;
 
-          const target = document.querySelector<HTMLElement>(
-            '[data-hero-avatar="true"]'
-          );
-          const rect = target?.getBoundingClientRect();
-          const inViewport =
-            rect && rect.width > 0 && rect.bottom > 0 && rect.top < vh;
+        if (splitNode) splitNode.style.opacity = "0";
+        wholeNode.style.opacity = "1";
 
-          gsap.to(backdropEl, {
+        // Release Hero entrance animations right as the backdrop lifts
+        setLoaderReady(true);
+
+        const target = document.querySelector<HTMLElement>(
+          '[data-hero-avatar="true"]'
+        );
+        const rect = target?.getBoundingClientRect();
+        const inViewport =
+          rect && rect.width > 0 && rect.bottom > 0 && rect.top < vh;
+
+        gsap.to(backdropNode, {
+          opacity: 0,
+          duration: 0.56,
+          ease: "power2.inOut",
+        });
+
+        if (inViewport && rect) {
+          const dx = rect.left + rect.width / 2 - vw / 2;
+          const dy = rect.top + rect.height / 2 - vh / 2;
+          const targetScale = rect.width / avatarD;
+
+          gsap.to(wholeNode, {
+            x: dx,
+            y: dy,
+            scale: targetScale,
+            rotationY: 360,
+            duration: 0.82,
+            ease: "power3.inOut",
+          });
+        } else {
+          gsap.to(wholeNode, {
+            rotationY: 360,
+            scale: 0.78,
             opacity: 0,
-            duration: 0.55,
+            duration: 0.65,
             ease: "power2.inOut",
           });
-
-          if (inViewport && rect) {
-            const dx = rect.left + rect.width / 2 - vw / 2;
-            const dy = rect.top + rect.height / 2 - vh / 2;
-            const targetScale = rect.width / avatarD;
-
-            gsap.to(wholeEl, {
-              x: dx,
-              y: dy,
-              scale: targetScale,
-              duration: 0.72,
-              ease: "power3.inOut",
-            });
-          } else {
-            gsap.to(wholeEl, {
-              scale: 0.78,
-              opacity: 0,
-              duration: 0.52,
-              ease: "power2.inOut",
-            });
-          }
-        },
-        [],
-        2.72
-      )
-      // Allow Beat 5 flight to finish cleanly before unmounting
-      .to({}, { duration: 0.73 });
+        }
+      },
+      [],
+      closeEnd
+    ).to({}, { duration: 0.84 });
 
     return () => {
       tl.kill();
-      gsap.killTweensOf(backdropRef.current);
-      gsap.killTweensOf(wholeAvatarRef.current);
+      if (backdropNode) gsap.killTweensOf(backdropNode);
+      if (wholeNode) gsap.killTweensOf(wholeNode);
       htmlEl.classList.remove("avatar-loader-active");
       document.body.style.overflow = prevOverflow;
+      setLoaderReady(true);
     };
-  }, []);
+  }, [setLoaderReady]);
 
   if (done) return null;
 
   return (
     <div
-      ref={rootRef}
       role="status"
       aria-label="Loading portfolio"
       className="pointer-events-auto fixed inset-0 z-[10000] overflow-hidden"
     >
-      {/* Solid dark curtain backdrop that fades away as the avatar flies home */}
+      {/* Solid dark curtain backdrop fading away as the coin avatar lands */}
       <div
         ref={backdropRef}
         aria-hidden="true"
         className="absolute inset-0 bg-[#1d1d1d]"
       />
 
-      {/* Centered kinetic split-avatar reel assembly (dead center at 50%/50% to match wholeAvatarRef swap 1:1) */}
+      {/* Centered split-avatar assembly (exact 50%/50% midline) */}
       <div className="absolute inset-0 flex items-center justify-center">
         <div
           ref={splitGroupRef}
           className="relative flex items-center justify-center will-change-transform"
         >
-          {/* Left semicircular half of the circular cyan-ringed avatar */}
+          {/* Left semicircular half */}
           <div className="relative h-[88px] w-[44px] shrink-0 overflow-hidden sm:h-[116px] sm:w-[58px]">
             <div className="absolute left-0 top-0 h-[88px] w-[88px] overflow-hidden rounded-full border-[3px] border-[#00c3d0] bg-[#e5e5e5] sm:h-[116px] sm:w-[116px] sm:border-4">
               <img
@@ -259,39 +268,33 @@ export function AvatarSplitLoader() {
             </div>
           </div>
 
-          {/* Horizontal UI showcase reel expanding straight out of the divided avatar */}
-          <div
-            ref={reelWindowRef}
-            style={{ width: 0 }}
-            className="relative h-[88px] shrink-0 overflow-hidden sm:h-[116px]"
-          >
-            <div
-              ref={reelTrackRef}
-              className="flex h-full items-center gap-[6px] sm:gap-[8px]"
-            >
-              {LOADER_WORKS.map((work, idx) => (
-                <div
-                  key={work.src}
-                  className="h-[88px] w-[86px] shrink-0 overflow-hidden rounded-[6px] bg-[#2a2a2a] sm:h-[116px] sm:w-[132px]"
-                >
-                  <img
-                    ref={(el) => {
-                      cardImgRefs.current[idx] = el;
-                    }}
-                    src={work.src}
-                    alt={work.alt}
-                    width={520}
-                    height={440}
-                    loading="eager"
-                    decoding="sync"
-                    className="h-full w-full object-cover will-change-transform"
-                  />
-                </div>
-              ))}
-            </div>
+          {/* Highlighted UI cards expanding one-by-one between the halves (4 mobile / 5 desktop) */}
+          <div className="flex h-[88px] items-center overflow-hidden sm:h-[116px]">
+            {ALL_LOADER_WORKS.map((work, idx) => (
+              <div
+                key={work.src}
+                ref={(el) => {
+                  cardSlotRefs.current[idx] = el;
+                }}
+                style={{ width: 0, opacity: 0 }}
+                className={`h-[88px] shrink-0 overflow-hidden rounded-[6px] bg-[#2a2a2a] will-change-transform sm:h-[116px] ${
+                  idx === 4 ? "hidden sm:block" : "block"
+                }`}
+              >
+                <img
+                  src={work.src}
+                  alt={work.alt}
+                  width={520}
+                  height={440}
+                  loading="eager"
+                  decoding="sync"
+                  className="h-full w-full object-cover"
+                />
+              </div>
+            ))}
           </div>
 
-          {/* Right semicircular half of the circular cyan-ringed avatar */}
+          {/* Right semicircular half */}
           <div className="relative h-[88px] w-[44px] shrink-0 overflow-hidden sm:h-[116px] sm:w-[58px]">
             <div className="absolute right-0 top-0 h-[88px] w-[88px] overflow-hidden rounded-full border-[3px] border-[#00c3d0] bg-[#e5e5e5] sm:h-[116px] sm:w-[116px] sm:border-4">
               <img
@@ -308,7 +311,7 @@ export function AvatarSplitLoader() {
         </div>
       </div>
 
-      {/* Live percentage counter positioned absolutely below dead center so it never shifts avatar midline */}
+      {/* Live percentage counter positioned absolutely below dead center */}
       <span
         ref={counterRef}
         className="tabular-nums pointer-events-none fixed left-1/2 top-[calc(50%+60px)] -translate-x-1/2 text-[13px] font-medium tracking-wider text-[#8e8e8e] sm:top-[calc(50%+78px)] sm:text-[14px]"
@@ -316,22 +319,44 @@ export function AvatarSplitLoader() {
         0%
       </span>
 
-      {/* Unified circular avatar swapped in when closing completes for seamless flight */}
+      {/* Unified 3D coin avatar swapped in at center for seamless coin-flip flight home */}
       <div
         ref={wholeAvatarRef}
         aria-hidden="true"
-        style={{ opacity: 0 }}
-        className="pointer-events-none fixed left-1/2 top-1/2 h-[88px] w-[88px] overflow-hidden rounded-full border-[3px] border-[#00c3d0] bg-[#e5e5e5] will-change-transform sm:h-[116px] sm:w-[116px] sm:border-4"
+        style={{
+          opacity: 0,
+          transformStyle: "preserve-3d",
+        }}
+        className="pointer-events-none fixed left-1/2 top-1/2 h-[88px] w-[88px] will-change-transform sm:h-[116px] sm:w-[116px]"
       >
-        <img
-          src={PROFILE.avatarSrc}
-          alt=""
-          width={116}
-          height={116}
-          loading="eager"
-          decoding="sync"
-          className="h-full w-full object-cover"
-        />
+        {/* Front face: portrait */}
+        <div
+          style={{ backfaceVisibility: "hidden" }}
+          className="absolute inset-0 overflow-hidden rounded-full border-[3px] border-[#00c3d0] bg-[#e5e5e5] sm:border-4"
+        >
+          <img
+            src={PROFILE.avatarSrc}
+            alt=""
+            width={116}
+            height={116}
+            loading="eager"
+            decoding="sync"
+            className="h-full w-full object-cover"
+          />
+        </div>
+
+        {/* Back face: studio monogram revealed mid coin-flip */}
+        <div
+          style={{
+            backfaceVisibility: "hidden",
+            transform: "rotateY(180deg)",
+          }}
+          className="absolute inset-0 flex items-center justify-center rounded-full border-[3px] border-[#00c3d0] bg-[#232323] sm:border-4"
+        >
+          <span className="font-akaya text-[36px] leading-none text-[#ffcc00] sm:text-[48px]">
+            A
+          </span>
+        </div>
       </div>
     </div>
   );

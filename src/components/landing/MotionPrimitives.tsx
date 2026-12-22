@@ -10,6 +10,7 @@ import {
   type MotionValue,
   type UseScrollOptions,
 } from "framer-motion";
+import { useThemeAndSound } from "@/components/ThemeAndSoundProvider";
 
 /**
  * Multi-color scroll progress hairline along top edge.
@@ -93,17 +94,41 @@ export function BlurFade({
   children,
   delay = 0,
   yOffset = 20,
+  waitForLoader = false,
   className = "",
 }: {
   children: React.ReactNode;
   delay?: number;
   yOffset?: number;
+  waitForLoader?: boolean;
   className?: string;
 }) {
   const prefersReducedMotion = useReducedMotion();
+  const { loaderReady } = useThemeAndSound();
 
   if (prefersReducedMotion) {
     return <div className={className}>{children}</div>;
+  }
+
+  if (waitForLoader) {
+    return (
+      <motion.div
+        initial={{ opacity: 0, y: yOffset, filter: "blur(6px)" }}
+        animate={
+          loaderReady
+            ? { opacity: 1, y: 0, filter: "blur(0px)" }
+            : { opacity: 0, y: yOffset, filter: "blur(6px)" }
+        }
+        transition={{
+          duration: 0.62,
+          delay: loaderReady ? delay : 0,
+          ease: [0.22, 1, 0.36, 1],
+        }}
+        className={className}
+      >
+        {children}
+      </motion.div>
+    );
   }
 
   return (
