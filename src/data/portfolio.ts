@@ -78,6 +78,8 @@ export const PROFILE = {
   location: "Lagos, Nigeria",
   timezone: "Africa/Lagos",
   email: "aniebietfp@gmail.com",
+  resumeUrl:
+    "https://docs.google.com/document/d/1v8DXBZu9-tMoo0NERp2mfTOTMwFEvaOoIpzcq5vcFtY/edit?usp=sharing",
   taglineBefore:
     "I design digital experiences from how a product is structured down to the ",
   taglineMark: "smallest things people interact with",
@@ -88,8 +90,18 @@ export const PROFILE = {
   ],
   socials: [
     {
+      label: "Resume",
+      href: "https://docs.google.com/document/d/1v8DXBZu9-tMoo0NERp2mfTOTMwFEvaOoIpzcq5vcFtY/edit?usp=sharing",
+      external: true,
+    },
+    {
       label: "Linkedin",
-      href: "https://linkedin.com/in/aniebiet-peter-5ba80323a",
+      href: "https://www.linkedin.com/in/aniebiet-peter-5ba80323a/",
+      external: true,
+    },
+    {
+      label: "Github",
+      href: "https://github.com/NinieeDesigns",
       external: true,
     },
     {
@@ -98,8 +110,8 @@ export const PROFILE = {
       external: true,
     },
     {
-      label: "Contra",
-      href: "https://contra.com/aniebiet_peter_r4anoi8c/work",
+      label: "Instagram",
+      href: "https://www.instagram.com/nii_bie/",
       external: true,
     },
   ],

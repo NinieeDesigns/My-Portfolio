@@ -52,14 +52,14 @@ export function HeroSection() {
   const pills = [
     {
       label: "Resume",
-      href: "#experience",
-      external: false,
+      href: PROFILE.resumeUrl,
+      external: true,
       gradient: "linear-gradient(135deg, #cb30e0, #5e4eff)",
       icon: <FileText className="h-[15px] w-[15px] sm:h-[19px] sm:w-[19px]" aria-hidden="true" />,
     },
     {
       label: "Linkedin",
-      href: "https://linkedin.com/in/aniebiet-peter-5ba80323a",
+      href: "https://www.linkedin.com/in/aniebiet-peter-5ba80323a/",
       external: true,
       gradient: "linear-gradient(135deg, #00c3d0, #0088ff)",
       icon: <LinkedInIcon />,
@@ -80,7 +80,7 @@ export function HeroSection() {
     },
     {
       label: "Instagram",
-      href: "https://instagram.com",
+      href: "https://www.instagram.com/nii_bie/",
       external: true,
       gradient: "linear-gradient(135deg, #ff385c, #cb30e0)",
       icon: <InstagramIcon />,
