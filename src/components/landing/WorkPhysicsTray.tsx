@@ -14,174 +14,179 @@ interface SkillPillSpec {
 }
 
 const PILL_SPECS: SkillPillSpec[] = [
-  { label: "Visual Design", color: "#cb30e0", desktopCol: 0.17, mobileCol: 0.27, restAngle: -0.1 },
-  { label: "User Research", color: "#cb30e0", desktopCol: 0.39, mobileCol: 0.72, restAngle: 0.12 },
-  { label: "Problem solving", color: "#ff385c", desktopCol: 0.18, mobileCol: 0.28, restAngle: 0 },
-  { label: "Creative Direction", color: "#0088ff", desktopCol: 0.19, mobileCol: 0.72, restAngle: 0 },
-  { label: "Product thinking", color: "#00c3d0", desktopCol: 0.42, mobileCol: 0.29, restAngle: 0 },
-  { label: "UX strategy", color: "#00c3d0", desktopCol: 0.65, mobileCol: 0.72, restAngle: 0 },
-  { label: "Interface Design", color: "#f4f4f4", desktopCol: 0.66, mobileCol: 0.28, restAngle: 0 },
-  { label: "AI Exploration", color: "#ff8d28", desktopCol: 0.72, mobileCol: 0.72, restAngle: 0 },
-  { label: "Prototyping", color: "#ff8d28", desktopCol: 0.62, mobileCol: 0.27, restAngle: 0 },
-  { label: "Design Systems", color: "#0088ff", desktopCol: 0.82, mobileCol: 0.72, restAngle: 0.14 },
+  { label: "Visual Design", color: "#cb30e0", desktopCol: 0.16, mobileCol: 0.25, restAngle: -0.09 },
+  { label: "User Research", color: "#cb30e0", desktopCol: 0.37, mobileCol: 0.72, restAngle: 0.11 },
+  { label: "Problem solving", color: "#ff385c", desktopCol: 0.17, mobileCol: 0.27, restAngle: -0.03 },
+  { label: "Creative Direction", color: "#0088ff", desktopCol: 0.2, mobileCol: 0.7, restAngle: 0.04 },
+  { label: "Product thinking", color: "#00c3d0", desktopCol: 0.42, mobileCol: 0.28, restAngle: -0.02 },
+  { label: "UX strategy", color: "#00c3d0", desktopCol: 0.65, mobileCol: 0.73, restAngle: 0.05 },
+  { label: "Interface Design", color: "#f4f4f4", desktopCol: 0.67, mobileCol: 0.29, restAngle: -0.04 },
+  { label: "AI Exploration", color: "#ff8d28", desktopCol: 0.74, mobileCol: 0.72, restAngle: 0.06 },
+  { label: "Prototyping", color: "#ff8d28", desktopCol: 0.61, mobileCol: 0.26, restAngle: -0.05 },
+  { label: "Design Systems", color: "#0088ff", desktopCol: 0.83, mobileCol: 0.72, restAngle: 0.1 },
 ];
 
+const FIXED_DT = 1000 / 120;
+const MAX_FRAME_DELTA = 64;
+const MAX_SUBSTEPS = 4;
+
 export function WorkPhysicsTray() {
-  const containerRef = useRef<HTMLDivElement | null>(null);
+  const stageRef = useRef<HTMLDivElement | null>(null);
   const pillRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const dropFnRef = useRef<(() => void) | null>(null);
-  const wasVisibleRef = useRef(false);
-  const [initialized, setInitialized] = useState(false);
-  const [dims, setDims] = useState({ width: 0, height: 0 });
+  const [started, setStarted] = useState(false);
+  const [stageWidth, setStageWidth] = useState(0);
   const prefersReducedMotion = useReducedMotion();
 
-  // Track container dimensions so Matter.js walls, floor, and colliders adapt cleanly on resize/mobile
+  // Track inner playfield width only (>16px threshold ignores mobile URL-bar height shifts)
   useEffect(() => {
-    const el = containerRef.current;
+    const el = stageRef.current;
     if (!el) return;
 
-    const updateDims = (w: number, h: number) => {
+    const updateWidth = (w: number) => {
       const nextW = Math.round(w);
-      const nextH = Math.round(h);
-      if (nextW <= 0 || nextH <= 0) return;
-      setDims((prev) => {
-        if (Math.abs(nextW - prev.width) > 12 || Math.abs(nextH - prev.height) > 12) {
-          return { width: nextW, height: nextH };
-        }
-        return prev;
-      });
+      if (nextW <= 0) return;
+      setStageWidth((prev) => (Math.abs(nextW - prev) > 16 ? nextW : prev));
     };
 
-    updateDims(el.clientWidth, el.clientHeight);
+    updateWidth(el.clientWidth);
 
     const resizeObs = new ResizeObserver((entries) => {
       const rect = entries[0]?.contentRect;
-      if (rect) {
-        updateDims(rect.width, rect.height);
-      }
+      if (rect) updateWidth(rect.width);
     });
 
     resizeObs.observe(el);
     return () => resizeObs.disconnect();
   }, []);
 
-  // Always drop from the top whenever scrolling into the skillset section
+  // One-shot trigger: drop pills strictly once per page load / refresh
   useEffect(() => {
-    const el = containerRef.current;
-    if (!el || prefersReducedMotion) return;
+    const el = stageRef.current;
+    if (!el || started || prefersReducedMotion) return;
 
     const obs = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting && !wasVisibleRef.current) {
-          wasVisibleRef.current = true;
-          if (!initialized) {
-            setInitialized(true);
-          } else {
-            dropFnRef.current?.();
-          }
-        } else if (!entry.isIntersecting && wasVisibleRef.current) {
-          wasVisibleRef.current = false;
+        if (entry.isIntersecting) {
+          setStarted(true);
+          obs.disconnect();
         }
       },
-      { threshold: 0.18 }
+      { threshold: 0.2 }
     );
 
     obs.observe(el);
     return () => obs.disconnect();
-  }, [initialized, prefersReducedMotion, dims.width, dims.height]);
+  }, [started, prefersReducedMotion]);
 
   useEffect(() => {
-    const container = containerRef.current;
-    if (!container || !initialized || prefersReducedMotion) return;
+    const stage = stageRef.current;
+    if (!stage || !started || prefersReducedMotion) return;
 
-    const width = dims.width || container.clientWidth || 794;
-    const height = dims.height || container.clientHeight || 475;
-    const isSmall = width < 560;
-    const padX = isSmall ? 14 : 48;
-    const floorY = height - (isSmall ? 18 : 26);
+    const stageW = stage.clientWidth || 716;
+    const stageH = stage.clientHeight || 418;
+    const isSmall = stageW < 520;
 
-    const { Engine, World, Bodies, Body, Constraint, Events } = Matter;
+    const { Engine, World, Bodies, Body, Constraint, Events, Sleeping } = Matter;
     const engine = Engine.create({
-      gravity: { x: 0, y: 0.9, scale: 0.001 },
+      gravity: { x: 0, y: 1.05, scale: 0.001 },
+      enableSleeping: true,
+      positionIterations: 10,
+      velocityIterations: 8,
+      constraintIterations: 4,
     });
 
     const wallThick = 120;
     const floor = Bodies.rectangle(
-      width / 2,
-      floorY + wallThick / 2,
-      width + 200,
+      stageW / 2,
+      stageH + wallThick / 2,
+      stageW + wallThick * 2,
       wallThick,
-      { isStatic: true, restitution: 0.35, friction: 0.65 }
+      { isStatic: true, restitution: 0.14, friction: 0.75 }
     );
     const leftWall = Bodies.rectangle(
-      padX - wallThick / 2,
-      height / 2,
+      -wallThick / 2,
+      stageH / 2,
       wallThick,
-      height * 4,
-      { isStatic: true, restitution: 0.3 }
+      stageH * 4,
+      { isStatic: true, restitution: 0.16, friction: 0.4 }
     );
     const rightWall = Bodies.rectangle(
-      width - padX + wallThick / 2,
-      height / 2,
+      stageW + wallThick / 2,
+      stageH / 2,
       wallThick,
-      height * 4,
-      { isStatic: true, restitution: 0.3 }
+      stageH * 4,
+      { isStatic: true, restitution: 0.16, friction: 0.4 }
     );
 
     World.add(engine.world, [floor, leftWall, rightWall]);
 
-    // Measure actual DOM pill dimensions so colliders match visuals 1:1 on mobile & desktop
+    // Measure actual DOM pill dimensions so colliders match visuals 1:1 on desktop & mobile
     const pillSizes = PILL_SPECS.map((_, idx) => {
       const el = pillRefs.current[idx];
       return {
-        w: el?.offsetWidth || (isSmall ? 120 : 168),
-        h: el?.offsetHeight || (isSmall ? 34 : 52),
+        w: el?.offsetWidth || (isSmall ? 116 : 168),
+        h: el?.offsetHeight || (isSmall ? 38 : 52),
       };
     });
 
-    const getSpawnPos = (idx: number) => {
-      const spec = PILL_SPECS[idx];
-      const { w, h } = pillSizes[idx];
-      const targetX = width * (isSmall ? spec.mobileCol : spec.desktopCol);
-      const x = Math.max(
-        padX + w / 2 + 4,
-        Math.min(width - padX - w / 2 - 4, targetX)
-      );
-      const row = isSmall ? Math.floor(idx / 2) : Math.floor(idx / 3);
-      const y = -h - row * (h + 18) - (idx % 2) * 14;
-      return { x, y };
-    };
-
     const pillBodies = PILL_SPECS.map((spec, idx) => {
       const { w, h } = pillSizes[idx];
-      const { x, y } = getSpawnPos(idx);
+      const targetX = stageW * (isSmall ? spec.mobileCol : spec.desktopCol);
+      const x = Math.max(w / 2 + 6, Math.min(stageW - w / 2 - 6, targetX));
+      const row = isSmall ? Math.floor(idx / 2) : Math.floor(idx / 3);
+      const y = -h * 0.55 - row * (h + 22) - (idx % 2) * 14;
+
       return Bodies.rectangle(x, y, w, h, {
-        chamfer: { radius: Math.min(14, h / 2) },
-        restitution: 0.38,
-        friction: 0.5,
-        frictionAir: 0.018,
-        angle: spec.restAngle * (isSmall ? 0.5 : 1),
+        chamfer: { radius: Math.min(isSmall ? 14 : 18, Math.floor(h / 2) - 1) },
+        restitution: 0.16,
+        friction: 0.6,
+        frictionStatic: 0.85,
+        frictionAir: 0.022,
+        angle: spec.restAngle * (isSmall ? 0.45 : 0.75),
       });
     });
 
     World.add(engine.world, pillBodies);
 
-    dropFnRef.current = () => {
-      pillBodies.forEach((body, idx) => {
-        const spec = PILL_SPECS[idx];
-        const { x, y } = getSpawnPos(idx);
-        Body.setPosition(body, { x, y });
-        Body.setVelocity(body, { x: 0, y: 0.4 });
-        Body.setAngularVelocity(body, 0);
-        Body.setAngle(body, spec.restAngle * (isSmall ? 0.5 : 1));
-      });
+    let ceilingAdded = false;
+    const maybeAddCeiling = () => {
+      if (ceilingAdded) return;
+      const allInside = pillBodies.every(
+        (body, idx) => body.position.y > pillSizes[idx].h / 2 + 4
+      );
+      if (allInside) {
+        ceilingAdded = true;
+        const ceiling = Bodies.rectangle(
+          stageW / 2,
+          -wallThick / 2,
+          stageW + wallThick * 2,
+          wallThick,
+          { isStatic: true, restitution: 0.14, friction: 0.4 }
+        );
+        World.add(engine.world, ceiling);
+      }
     };
+
+    const syncDom = () => {
+      pillBodies.forEach((body, idx) => {
+        const el = pillRefs.current[idx];
+        if (!el) return;
+        const { w, h } = pillSizes[idx];
+        el.style.opacity = "1";
+        el.style.transform = `translate3d(${body.position.x - w / 2}px, ${
+          body.position.y - h / 2
+        }px, 0) rotate(${body.angle}rad)`;
+      });
+      maybeAddCeiling();
+    };
+
+    Events.on(engine, "afterUpdate", syncDom);
 
     let dragConstraint: Matter.Constraint | null = null;
     let activeBody: Matter.Body | null = null;
 
     const getLocalPoint = (e: PointerEvent) => {
-      const rect = container.getBoundingClientRect();
+      const rect = stage.getBoundingClientRect();
       return {
         x: e.clientX - rect.left,
         y: e.clientY - rect.top,
@@ -197,14 +202,20 @@ export function WorkPhysicsTray() {
       const body = pillBodies[idx];
       if (!body) return;
 
+      // Wake sleeping bodies so dragged pills interact naturally with neighbors
+      pillBodies.forEach((b) => Sleeping.set(b, false));
+
       const pt = getLocalPoint(e);
       activeBody = body;
       dragConstraint = Constraint.create({
-        pointA: pt,
+        pointA: {
+          x: Math.max(16, Math.min(stageW - 16, pt.x)),
+          y: Math.max(16, Math.min(stageH - 16, pt.y)),
+        },
         bodyB: body,
         pointB: { x: pt.x - body.position.x, y: pt.y - body.position.y },
-        stiffness: 0.22,
-        damping: 0.16,
+        stiffness: 0.18,
+        damping: 0.18,
         length: 0,
       });
       World.add(engine.world, dragConstraint);
@@ -214,8 +225,8 @@ export function WorkPhysicsTray() {
     const onPointerMove = (e: PointerEvent) => {
       if (!dragConstraint || !activeBody) return;
       const pt = getLocalPoint(e);
-      dragConstraint.pointA.x = Math.max(padX + 16, Math.min(width - padX - 16, pt.x));
-      dragConstraint.pointA.y = Math.max(20, Math.min(floorY - 16, pt.y));
+      dragConstraint.pointA.x = Math.max(16, Math.min(stageW - 16, pt.x));
+      dragConstraint.pointA.y = Math.max(16, Math.min(stageH - 16, pt.y));
     };
 
     const releaseDrag = () => {
@@ -226,59 +237,51 @@ export function WorkPhysicsTray() {
       }
     };
 
-    container.addEventListener("pointerdown", onPointerDown);
+    stage.addEventListener("pointerdown", onPointerDown);
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     window.addEventListener("pointerup", releaseDrag);
     window.addEventListener("pointercancel", releaseDrag);
 
+    // Fixed-timestep accumulator for smooth motion across 60Hz / 120Hz displays
     let rafId = 0;
     let lastTime = performance.now();
+    let accumulator = 0;
 
-    const syncDom = () => {
-      pillBodies.forEach((body, idx) => {
-        const el = pillRefs.current[idx];
-        if (!el) return;
-        const { w, h } = pillSizes[idx];
-        // Keep both horizontal position and floor cleanly inside container bounds
-        const clampedX = Math.max(
-          padX + w / 2,
-          Math.min(width - padX - w / 2, body.position.x)
-        );
-        const clampedY = Math.min(floorY - h / 2, body.position.y);
-        if (clampedX !== body.position.x || clampedY !== body.position.y) {
-          Body.setPosition(body, { x: clampedX, y: clampedY });
-          if (clampedY !== body.position.y && body.velocity.y > 0) {
-            Body.setVelocity(body, { x: body.velocity.x, y: 0 });
-          }
-        }
-        el.style.transform = `translate3d(${body.position.x - w / 2}px, ${
-          body.position.y - h / 2
-        }px, 0) rotate(${body.angle}rad)`;
-      });
-    };
-
-    Events.on(engine, "afterUpdate", syncDom);
+    // Paint initial clipped state immediately
+    syncDom();
 
     const tick = (now: number) => {
-      const dt = Math.min(now - lastTime, 32);
+      const delta = Math.min(now - lastTime, MAX_FRAME_DELTA);
       lastTime = now;
-      Engine.update(engine, dt);
+      accumulator += delta;
+
+      let steps = 0;
+      while (accumulator >= FIXED_DT && steps < MAX_SUBSTEPS) {
+        Engine.update(engine, FIXED_DT);
+        accumulator -= FIXED_DT;
+        steps++;
+      }
+
+      // Guard against runaway backlog after tab switches
+      if (steps === MAX_SUBSTEPS) {
+        accumulator = 0;
+      }
+
       rafId = window.requestAnimationFrame(tick);
     };
     rafId = window.requestAnimationFrame(tick);
 
     return () => {
       window.cancelAnimationFrame(rafId);
-      container.removeEventListener("pointerdown", onPointerDown);
+      stage.removeEventListener("pointerdown", onPointerDown);
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerup", releaseDrag);
       window.removeEventListener("pointercancel", releaseDrag);
       Events.off(engine, "afterUpdate", syncDom);
       World.clear(engine.world, false);
       Engine.clear(engine);
-      dropFnRef.current = null;
     };
-  }, [initialized, prefersReducedMotion, dims.width, dims.height]);
+  }, [started, prefersReducedMotion, stageWidth]);
 
   return (
     <section className="mx-auto w-full max-w-[796px] px-5 py-12 sm:px-0 sm:py-16">
@@ -288,62 +291,50 @@ export function WorkPhysicsTray() {
         </h2>
       </BlurFade>
 
-      <BlurFade delay={0.08}>
+      <div className="relative h-[350px] w-full select-none sm:h-[475px]">
+        {/* Crisp non-stretched CSS dashed blueprint frame overhanging all 4 corners */}
         <div
-          ref={containerRef}
-          className="relative h-[360px] w-full select-none overflow-hidden sm:h-[475px]"
-        >
-          {/* Dashed Blueprint Frame with corner dots matching Figma Group 6 */}
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 794 475"
-            fill="none"
-            preserveAspectRatio="none"
-            className="pointer-events-none absolute inset-0 h-full w-full"
-          >
-            <line
-              x1="0"
-              y1="32"
-              x2="794"
-              y2="32"
-              stroke="#757575"
-              strokeWidth="1.5"
-              strokeDasharray="6 6"
-            />
-            <line
-              x1="0"
-              y1="450"
-              x2="794"
-              y2="450"
-              stroke="#757575"
-              strokeWidth="1.5"
-              strokeDasharray="6 6"
-            />
-            <line
-              x1="45"
-              y1="0"
-              x2="45"
-              y2="475"
-              stroke="#757575"
-              strokeWidth="1.5"
-              strokeDasharray="6 6"
-            />
-            <line
-              x1="761"
-              y1="0"
-              x2="761"
-              y2="475"
-              stroke="#757575"
-              strokeWidth="1.5"
-              strokeDasharray="6 6"
-            />
-            <circle cx="45" cy="32" r="3" fill="#757575" />
-            <circle cx="761" cy="32" r="3" fill="#757575" />
-            <circle cx="45" cy="450" r="3" fill="#757575" />
-            <circle cx="761" cy="450" r="3" fill="#757575" />
-          </svg>
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-[20px] border-t-[1.5px] border-dashed border-[#757575] sm:top-[32px]"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-[20px] border-t-[1.5px] border-dashed border-[#757575] sm:bottom-[25px]"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 left-[16px] border-l-[1.5px] border-dashed border-[#757575] sm:left-[45px]"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 right-[16px] border-l-[1.5px] border-dashed border-[#757575] sm:right-[33px]"
+        />
 
-          {/* Draggable Coloured Skill Pills matching Attachment 3 */}
+        {/* Corner intersection dots */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute left-[16px] top-[20px] h-[6px] w-[6px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#757575] sm:left-[45px] sm:top-[32px]"
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute right-[16px] top-[20px] h-[6px] w-[6px] -translate-y-1/2 translate-x-1/2 rounded-full bg-[#757575] sm:right-[33px] sm:top-[32px]"
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-[20px] left-[16px] h-[6px] w-[6px] -translate-x-1/2 translate-y-1/2 rounded-full bg-[#757575] sm:bottom-[25px] sm:left-[45px]"
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-[20px] right-[16px] h-[6px] w-[6px] translate-x-1/2 translate-y-1/2 rounded-full bg-[#757575] sm:bottom-[25px] sm:right-[33px]"
+        />
+
+        {/* Inner clipped playfield: pills emerge strictly from the top dashed line */}
+        <div
+          ref={stageRef}
+          className={`absolute inset-x-[16px] bottom-[20px] top-[20px] touch-pan-y overflow-hidden sm:bottom-[25px] sm:left-[45px] sm:right-[33px] sm:top-[32px] ${
+            prefersReducedMotion ? "flex flex-wrap items-end justify-center gap-2.5 p-4" : ""
+          }`}
+        >
           {PILL_SPECS.map((spec, idx) => (
             <div
               key={`${spec.label}-${idx}`}
@@ -352,22 +343,25 @@ export function WorkPhysicsTray() {
               }}
               data-pill-index={idx}
               data-cursor="pointer"
-              style={{
-                color: spec.color,
-                transform: prefersReducedMotion
-                  ? `translate3d(${16 + (idx % 2) * 165}px, ${
-                      60 + Math.floor(idx / 2) * 46
-                    }px, 0)`
-                  : `translate3d(-300px, -200px, 0)`,
-                willChange: "transform",
-              }}
-              className="physics-pill absolute left-0 top-0 inline-flex h-[34px] items-center justify-center whitespace-nowrap rounded-[12px] border border-[#4a4a4a] bg-[#333333] px-3.5 text-[12px] font-medium transition-colors duration-150 hover:border-[#757575] hover:bg-[#3a3a3a] sm:h-[52px] sm:rounded-[16px] sm:px-6 sm:text-[16px]"
+              style={
+                prefersReducedMotion
+                  ? { color: spec.color }
+                  : {
+                      color: spec.color,
+                      opacity: 0,
+                      transform: "translate3d(0, -120px, 0)",
+                      willChange: "transform",
+                    }
+              }
+              className={`physics-pill inline-flex h-[38px] touch-none items-center justify-center whitespace-nowrap rounded-[14px] border border-[#4a4a4a] bg-[#333333] px-3.5 text-[13px] font-medium transition-colors duration-150 hover:border-[#757575] hover:bg-[#3a3a3a] active:cursor-grabbing sm:h-[52px] sm:rounded-[18px] sm:px-6 sm:text-[16px] ${
+                prefersReducedMotion ? "relative" : "absolute left-0 top-0"
+              }`}
             >
               {spec.label}
             </div>
           ))}
         </div>
-      </BlurFade>
+      </div>
     </section>
   );
 }
