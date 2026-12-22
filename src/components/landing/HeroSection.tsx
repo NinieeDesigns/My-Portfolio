@@ -49,18 +49,26 @@ export function HeroSection() {
   const prefersReducedMotion = useReducedMotion();
   const { openEmailCompose } = useThemeAndSound();
 
-  const handleAvatarHover = () => {
+  const triggerAvatarFlip = () => {
     if (prefersReducedMotion) return;
+    const now = performance.now();
+    if (now - lastSpinRef.current < 450) return;
+    lastSpinRef.current = now;
+    setSpinCount((c) => c + 1);
+  };
+
+  const handleAvatarHover = () => {
     if (
       typeof window !== "undefined" &&
       !window.matchMedia("(hover: hover) and (pointer: fine)").matches
     ) {
       return;
     }
-    const now = performance.now();
-    if (now - lastSpinRef.current < 450) return;
-    lastSpinRef.current = now;
-    setSpinCount((c) => c + 1);
+    triggerAvatarFlip();
+  };
+
+  const handleAvatarClick = () => {
+    triggerAvatarFlip();
   };
 
   const handlePlay = () => {
@@ -112,9 +120,19 @@ export function HeroSection() {
         <div
           data-hero-avatar="true"
           data-cursor="pointer"
+          role="button"
+          tabIndex={0}
+          aria-label="Flip Aniebiet Peter portrait"
           onMouseEnter={handleAvatarHover}
+          onClick={handleAvatarClick}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              handleAvatarClick();
+            }
+          }}
           style={{ perspective: 900 }}
-          className="h-[60px] w-[60px] shrink-0 sm:h-[100px] sm:w-[100px]"
+          className="h-[60px] w-[60px] shrink-0 cursor-pointer select-none sm:h-[100px] sm:w-[100px]"
         >
           <motion.div
             animate={prefersReducedMotion ? undefined : { rotateY: spinCount * 360 }}

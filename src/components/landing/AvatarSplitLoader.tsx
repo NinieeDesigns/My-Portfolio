@@ -95,6 +95,8 @@ export function AvatarSplitLoader() {
     const closeDuration = 0.5;
     const closeEnd = holdEnd + closeDuration + (visibleCount - 1) * 0.03;
 
+    let landingTl: gsap.core.Timeline | null = null;
+
     const tl = gsap.timeline({
       onComplete: () => {
         htmlEl.classList.remove("avatar-loader-active");
@@ -191,7 +193,7 @@ export function AvatarSplitLoader() {
 
         gsap.to(backdropNode, {
           opacity: 0,
-          duration: 0.56,
+          duration: 0.54,
           ease: "power2.inOut",
         });
 
@@ -200,14 +202,36 @@ export function AvatarSplitLoader() {
           const dy = rect.top + rect.height / 2 - vh / 2;
           const targetScale = rect.width / avatarD;
 
-          gsap.to(wholeNode, {
-            x: dx,
-            y: dy,
-            scale: targetScale,
-            rotationY: 360,
-            duration: 0.82,
-            ease: "power3.inOut",
-          });
+          landingTl = gsap.timeline();
+          // 1. Glide cleanly straight into exact hero spot first
+          landingTl
+            .to(wholeNode, {
+              x: dx,
+              y: dy,
+              scale: targetScale,
+              duration: 0.66,
+              ease: "power3.inOut",
+            })
+            // 2. Cute seated 3D coin-flip spin in place with subtle lift & settle
+            .to(
+              wholeNode,
+              {
+                rotationY: 360,
+                duration: 0.72,
+                ease: "power2.inOut",
+              },
+              "+=0.03"
+            )
+            .to(
+              wholeNode,
+              {
+                keyframes: [
+                  { scale: targetScale * 1.08, duration: 0.34, ease: "power2.out" },
+                  { scale: targetScale, duration: 0.38, ease: "power2.inOut" },
+                ],
+              },
+              "<"
+            );
         } else {
           gsap.to(wholeNode, {
             rotationY: 360,
@@ -220,10 +244,11 @@ export function AvatarSplitLoader() {
       },
       [],
       closeEnd
-    ).to({}, { duration: 0.84 });
+    ).to({}, { duration: 1.44 });
 
     return () => {
       tl.kill();
+      landingTl?.kill();
       if (backdropNode) gsap.killTweensOf(backdropNode);
       if (wholeNode) gsap.killTweensOf(wholeNode);
       htmlEl.classList.remove("avatar-loader-active");
