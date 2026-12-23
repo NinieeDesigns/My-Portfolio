@@ -4,6 +4,7 @@ import "./globals.css";
 import { ThemeAndSoundProvider } from "@/components/ThemeAndSoundProvider";
 import { CommandPalette } from "@/components/CommandPalette";
 import { PixelCursor } from "@/components/PixelCursor";
+import { Analytics } from "@vercel/analytics/next";
 
 const akayaKanadaka = Akaya_Kanadaka({
   weight: "400",
@@ -93,6 +94,7 @@ export default function RootLayout({
           {children}
           <CommandPalette />
         </ThemeAndSoundProvider>
+        <Analytics />
       </body>
     </html>
   );

@@ -13,8 +13,8 @@ const SESSION_FLAG = "ap-view-counted";
 function TikTokIcon() {
   return (
     <svg
-      width="18"
-      height="18"
+      width="20"
+      height="20"
       viewBox="0 0 24 24"
       fill="currentColor"
       aria-hidden="true"
@@ -27,8 +27,8 @@ function TikTokIcon() {
 function ContraIcon() {
   return (
     <svg
-      width="18"
-      height="18"
+      width="20"
+      height="20"
       viewBox="0 0 24 24"
       fill="currentColor"
       aria-hidden="true"
@@ -41,8 +41,8 @@ function ContraIcon() {
 function BehanceIcon() {
   return (
     <svg
-      width="20"
-      height="20"
+      width="22"
+      height="22"
       viewBox="0 0 24 24"
       fill="currentColor"
       aria-hidden="true"
@@ -156,7 +156,7 @@ export function LandingFooter() {
           Have a good problem to solve? I’d like to hear about it.
         </h2>
 
-        <div>
+        <div className="flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:justify-between">
           <a
             href={`mailto:${PROFILE.email}`}
             onClick={openEmailCompose}
@@ -164,16 +164,10 @@ export function LandingFooter() {
           >
             Get in touch
           </a>
-        </div>
-      </BlurFade>
-
-      <div className="mt-12 flex flex-col gap-3 border-t border-[#3a3a3a] pt-5 sm:mt-14 sm:flex-row sm:items-center sm:justify-between sm:pt-6">
-        <div className="flex items-center justify-between sm:contents">
-          <ViewCounter />
 
           <div
             aria-label="More profiles"
-            className="flex items-center gap-1"
+            className="flex items-center gap-3"
           >
             {FOOTER_SOCIALS.map((social) => (
               <a
@@ -183,15 +177,19 @@ export function LandingFooter() {
                 rel="noopener noreferrer"
                 aria-label={social.label}
                 title={social.label}
-                className={`inline-flex h-11 w-11 items-center justify-center rounded-full text-[#b8b8b8] transition-[transform,color,background-color] duration-200 ease-out hover:-translate-y-0.5 hover:bg-white/[0.06] ${social.hoverClass}`}
+                className={`inline-flex h-12 w-12 items-center justify-center rounded-full border border-white/[0.14] bg-[#303030] text-[#f4f4f4] transition-[transform,color,background-color,border-color] duration-200 ease-out hover:-translate-y-0.5 hover:border-white/30 hover:bg-[#3a3a3a] active:scale-[0.97] ${social.hoverClass}`}
               >
                 {social.icon}
               </a>
             ))}
           </div>
         </div>
+      </BlurFade>
 
-        <p className="text-left text-[14px] text-[#a1a1aa] sm:text-right sm:text-[15px]">
+      <div className="mt-12 flex items-center justify-between border-t border-[#3a3a3a] pt-5 sm:mt-14 sm:pt-6">
+        <ViewCounter />
+
+        <p className="text-right text-[14px] text-[#a1a1aa] sm:text-[15px]">
           © 2026 {PROFILE.name}
         </p>
       </div>
