@@ -356,6 +356,15 @@ export const PROJECTS: ProjectCaseStudy[] = [
               "Focused field reporting with text, voice notes, photos, and editable location checks.",
           },
         ],
+        tapedQuotes: [
+          {
+            label: "Core solution",
+            text: "Instead of cramming headquarters, branches, and guards into one heavy console, Teletraan splits into three focused workspaces matched to each person’s role.",
+            bg: "#6e2282",
+            ink: "#ffffff",
+            tilt: -0.7,
+          },
+        ],
         media: [
           {
             type: "image",
@@ -425,16 +434,7 @@ export const PROJECTS: ProjectCaseStudy[] = [
         tocLabel: "Field reporting",
         title: "Field reporting with a clear privacy wall",
         paragraphs: [
-          "On mobile, one primary action leads the screen: Report Observation. Staff attach notes, voice clips, or photos and verify their location before sending.",
-        ],
-        tapedQuotes: [
-          {
-            label: "Privacy boundary",
-            text: "Field staff confirm what they sent. Internal investigation stays inside SOUNDWAVE for authorized operators.",
-            bg: "#6e2282",
-            ink: "#ffffff",
-            tilt: -0.7,
-          },
+          "On mobile, one primary action leads the screen: Report Observation. Staff attach notes, voice clips, or photos and verify their location, while internal escalation stays inside SOUNDWAVE for authorized operators.",
         ],
         media: [
           {
@@ -560,6 +560,15 @@ export const PROJECTS: ProjectCaseStudy[] = [
             detail: "An eight-second restaurant menu scan idea surfacing top three matches.",
           },
         ],
+        tapedQuotes: [
+          {
+            label: "Core solution",
+            text: "Every onboarding answer shapes a realistic daily target, while pantry matching turns ingredients already at home into meals people actually cook.",
+            bg: "#00c3d0",
+            ink: "#141414",
+            tilt: 0.6,
+          },
+        ],
         media: [
           {
             type: "image",
@@ -577,16 +586,7 @@ export const PROJECTS: ProjectCaseStudy[] = [
         tocLabel: "Daily logging",
         title: "Microcopy that prevents accidental logs",
         paragraphs: [
-          "Inside Activities, Fasted Today locks once meals are logged. With zero meals logged, tapping it asks for a quick plain confirmation before saving.",
-        ],
-        tapedQuotes: [
-          {
-            label: "UX microcopy",
-            text: "“You mean you didn’t eat at all today?” — two plain choices: “I did” and “I did not.”",
-            bg: "#00c3d0",
-            ink: "#141414",
-            tilt: 0.6,
-          },
+          "Inside Activities, Fasted Today locks once meals are logged. With zero meals logged, tapping it asks “You mean you didn’t eat at all today?” with two plain choices (“I did” and “I did not”) to prevent accidental logs.",
         ],
         media: [
           {
@@ -721,6 +721,15 @@ export const PROJECTS: ProjectCaseStudy[] = [
             color: "#93c5fd",
             title: "AI Cooking Mode",
             detail: "Floating or full-screen guidance with voice prompts and per-step timers.",
+          },
+        ],
+        tapedQuotes: [
+          {
+            label: "Core solution",
+            text: "Fuudi pairs an energetic visual feed for exploring 146+ cuisines with a calm, hands-free AI cooking mode built for real kitchen pace.",
+            bg: "#ff8d28",
+            ink: "#141414",
+            tilt: -0.6,
           },
         ],
         media: [
@@ -878,8 +887,8 @@ export const PROJECTS: ProjectCaseStudy[] = [
         ],
         tapedQuotes: [
           {
-            label: "Key design rule",
-            text: "Contact details stay hidden until an inspection date and time are confirmed.",
+            label: "Core solution",
+            text: "Instead of overpromising full verification in version one, Landrush pairs honest document badges with private owner contacts revealed only after an inspection is booked.",
             bg: "#34c759",
             ink: "#141414",
             tilt: -0.6,
@@ -985,6 +994,15 @@ export const PROJECTS: ProjectCaseStudy[] = [
             color: "#67e8f9",
             title: "Review and Generate",
             detail: "Quick check of every choice before AI builds the draft.",
+          },
+        ],
+        tapedQuotes: [
+          {
+            label: "Core solution",
+            text: "Four quick visual setup steps capture brand identity and layout structure upfront, so AI starts from real taste instead of a blank prompt box.",
+            bg: "#2845d6",
+            ink: "#ffffff",
+            tilt: 0.6,
           },
         ],
       },
