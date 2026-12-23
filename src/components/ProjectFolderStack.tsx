@@ -32,7 +32,7 @@ function SecondaryProjectCard({
 
           <div className="space-y-2 pt-1">
             <p className="text-sm text-[var(--text-muted)]">
-              {project.company}, {project.timeline}
+              {project.company}, {project.year}
             </p>
             <h3 className="font-display text-2xl leading-[1.15] tracking-tight text-[var(--text)] sm:text-3xl">
               {project.title}
@@ -92,7 +92,7 @@ export function ProjectFolderStack() {
           <div className="flex flex-col justify-between space-y-5 lg:col-span-5 lg:py-2">
             <div className="space-y-3">
               <p className="text-sm text-[var(--text-muted)]">
-                {leadProject.company}, {leadProject.timeline}
+                {leadProject.company}, {leadProject.year}
               </p>
               <h3 className="font-display text-3xl leading-[1.1] tracking-tight text-[var(--text)] sm:text-4xl">
                 {leadProject.title}

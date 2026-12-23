@@ -8,9 +8,47 @@ export interface MediaItem {
   aspect?: "16/10" | "16/9" | "4/3";
 }
 
-export interface CaseStudyDecision {
+export type CaseStudyIconName =
+  | "layers"
+  | "shield"
+  | "search"
+  | "bell"
+  | "smartphone"
+  | "sliders"
+  | "sparkles"
+  | "utensils"
+  | "check"
+  | "compass"
+  | "map"
+  | "lock"
+  | "layout"
+  | "message"
+  | "globe";
+
+export interface CaseStudyRow {
+  index?: string;
+  icon: CaseStudyIconName;
+  color: string;
   title: string;
   detail: string;
+}
+
+export interface TapedQuote {
+  text: string;
+  bg: string;
+  ink: string;
+  tilt?: number;
+}
+
+export interface ProjectLink {
+  label: string;
+  href: string;
+}
+
+export interface ProjectCollaborator {
+  name: string;
+  role: string;
+  href: string;
 }
 
 export interface CaseStudySection {
@@ -18,13 +56,8 @@ export interface CaseStudySection {
   tocLabel: string;
   title: string;
   paragraphs: string[];
-  pullQuote?: string;
-  decisions?: CaseStudyDecision[];
-  bullets?: string[];
-  callouts?: {
-    label: string;
-    value: string;
-  }[];
+  rows?: CaseStudyRow[];
+  tapedQuotes?: TapedQuote[];
   media?: MediaItem[];
 }
 
@@ -38,9 +71,12 @@ export interface ProjectCaseStudy {
   landingShortDescription: string;
   company: string;
   role: string;
-  timeline: string;
+  year: string;
   status: string;
   platform: string;
+  collaborators?: ProjectCollaborator[];
+  links?: ProjectLink[];
+  linksNote?: string;
   cover: string;
   coverWidth: number;
   coverHeight: number;
@@ -51,7 +87,6 @@ export interface ProjectCaseStudy {
   landingAlt: string;
   summary: string;
   openingHook: string[];
-  roleSummary: string;
   challenge: string;
   outcome: string;
   outcomePoints: string[];
@@ -252,79 +287,72 @@ export const PROJECTS: ProjectCaseStudy[] = [
       "AI-powered security platform for monitoring environments, managing operations, and identifying potential threats.",
     company: "Avzdax",
     role: "Product Design Lead",
-    timeline: "2025 to present",
-    status: "Active platform",
-    platform: "Web dashboards and mobile app",
+    year: "2025",
+    status: "Enterprise platform",
+    platform: "Web and mobile",
+    links: [
+      {
+        label: "Request a demo",
+        href: "https://www.avzdax.com/contact",
+      },
+    ],
+    linksNote: "Private enterprise product. Available by demo request.",
     cover: "/media/teletraan/cover.jpg",
-    coverWidth: 530,
-    coverHeight: 398,
+    coverWidth: 1152,
+    coverHeight: 864,
     coverAlt: "Teletraan security camera monitoring dashboard displayed on a laptop",
     landingImage: "/media/teletraan/cover.jpg",
-    landingWidth: 530,
-    landingHeight: 398,
+    landingWidth: 1152,
+    landingHeight: 864,
     landingAlt: "Teletraan security camera monitoring dashboard displayed on a laptop",
     summary:
       "Organizing live surveillance, AI threat alerts, people analytics, and multi-branch oversight into three focused security workspaces.",
     openingHook: [
-      "Open a typical local CCTV app and you get a wall of silent video boxes. You can watch a room, rewind a clip, and not much else.",
-      "Now picture a bank with ten branches. Security operators have to spot unusual behavior across dozens of cameras, track someone who walked past three different exits, review recorded footage, and read reports sent by guards on the ground.",
-      "At Avzdax, Teletraan was built to bring all of that into one operational platform. The catch was simple to state and hard to design: there were almost no public products doing this kind of AI security work to learn from.",
-      "I had to build the structure mostly from scratch by drafting user flows, testing ideas repeatedly, and trying to think like the person watching the screen during a real incident.",
+      "Most CCTV software gives you a silent grid of video feeds. When something happens across ten bank branches, operators end up scrubbing recordings and chasing updates across calls.",
+      "At Avzdax, there were almost no comparable AI security tools to reference. I built the flow structure from scratch, testing ideas until dense operations felt calm.",
     ],
-    roleSummary:
-      "As Product Design Lead, I shaped the architecture, user flows, alert states, and interface system across the Main and Branch Dashboard, the Organization Dashboard, and the Teletraan Mobile App.",
     challenge:
-      "Standard CCTV tools only show passive camera grids. Teletraan needed live monitoring, AI detection, face and behavior search, multi-branch administration, and field reporting without drowning operators in crowded panels or giving staff access to internal investigations.",
+      "Combine live feeds, AI alerts, behavior search, and field reporting without overwhelming operators or exposing internal investigations.",
     outcome:
-      "We separated the platform into three distinct workspaces matched to operational responsibility, so headquarters admins, branch operators, and field personnel each see only what their job requires.",
+      "Split the platform into three role-scoped workspaces so headquarters, branches, and field staff only see what their job requires.",
     outcomePoints: [
-      "Separated headquarters oversight, branch monitoring, and field reporting into three purpose-built interfaces instead of one crowded console.",
-      "Gave branch operators a clear path from live alert popup to recorded footage and People Analytics without losing sight of active cameras.",
-      "Enforced strict role boundaries around account provisioning and field report visibility through the SOUNDWAVE Reports Inbox.",
+      "Demoed to major banks, the Airport Association, NIMSI, and other enterprise teams.",
+      "Separated headquarters oversight, branch monitoring, and field reporting into three focused interfaces.",
+      "Turned live alerts and camera feeds into a scannable daily workflow.",
     ],
     learnings: [
-      "Designing a product without familiar reference apps forces you to stay close to the actual sequence of a user’s day. Every time a screen started feeling clever, mapping the real flow exposed where an operator would hesitate or miss an alert.",
-      "The biggest win was subtraction. Giving headquarters, branches, and field staff separate doors made a dense security platform feel readable instead of intimidating.",
+      "With few reference products to lean on, mapping the operator’s real day beat chasing clever visuals.",
+      "Giving each role its own door made a heavy security platform feel readable immediately.",
     ],
     sections: [
       {
-        id: "passive-grids",
-        tocLabel: "Why CCTV breaks",
-        title: "Why passive grids break down under pressure",
-        paragraphs: [
-          "Most surveillance software stops at showing feeds. When something goes wrong, the real work happens outside the grid: someone scrubs through old footage, calls another branch, and pastes updates into a chat thread.",
-          "Teletraan sits closer to a bulk operational tool than a video viewer. It combines live camera feeds, recorded footage investigation, automated threat alerts, people analytics, device monitoring, and field intelligence reporting inside one system.",
-          "The hard part was not putting all of those features in the navigation bar. It was keeping the workspace calm enough that an operator could tell what matters right now in two seconds.",
-        ],
-        callouts: [
-          { label: "Core workspaces", value: "Three environments" },
-          { label: "Monitoring scope", value: "Live, recorded, and AI" },
-          { label: "Field inbox", value: "SOUNDWAVE reports" },
-        ],
-      },
-      {
-        id: "architecture",
+        id: "workspaces",
         tocLabel: "Three workspaces",
-        title: "Splitting one heavy tool into three role-scoped workspaces",
+        title: "Three workspaces instead of one crowded console",
         paragraphs: [
-          "Putting an executive bank admin, a branch operator, and a security guard inside the same interface would have buried every one of them under irrelevant controls. Instead, we split Teletraan along real operational boundaries.",
-          "Personnel accounts are provisioned strictly by their organization, never through public self-signup. Every account carries a clear lifecycle state: Active, Pending, Suspended, or Deactivated.",
+          "Putting admins, branch operators, and guards inside one screen buried everyone under controls they never touched. We split Teletraan by real responsibility.",
         ],
-        decisions: [
+        rows: [
           {
+            icon: "layers",
+            color: "#d99bff",
             title: "Main and Branch Dashboard",
             detail:
-              "The daily workspace for branch operators. It brings together live surveillance feeds, recorded footage review, People Analytics, real-time alerts, the alert log, device status, and the SOUNDWAVE Reports Inbox.",
+              "Daily operator view for live feeds, recorded footage, People Analytics, alerts, and SOUNDWAVE reports.",
           },
           {
+            icon: "shield",
+            color: "#7dd3fc",
             title: "Organization Dashboard",
             detail:
-              "Built for headquarters oversight across multiple locations, such as ten branches under one bank. Admins manage branches, provision personnel, assign locations, and monitor threat patterns across the whole network.",
+              "Headquarters view for managing branches, provisioning staff, and tracking threat activity across locations.",
           },
           {
+            icon: "smartphone",
+            color: "#facc15",
             title: "Teletraan Mobile App",
             detail:
-              "Focused on field personnel who spot something unusual away from a desk. Staff capture structured observations with text, voice, photo, audio, and location data without carrying desktop complexity onto a phone.",
+              "Focused field reporting with text, voice notes, photos, and editable location checks.",
           },
         ],
         media: [
@@ -334,8 +362,7 @@ export const PROJECTS: ProjectCaseStudy[] = [
             width: 1189,
             height: 879,
             alt: "Teletraan main overview dashboard showing security status, active cameras, operations timeline, and live feeds",
-            caption:
-              "Main overview bringing active camera health (20 of 24), operations timeline, threat breakdown, and live feeds into a single glanceable view.",
+            caption: "Main dashboard with live camera health and daily threat timeline.",
             aspect: "4/3",
           },
         ],
@@ -345,8 +372,7 @@ export const PROJECTS: ProjectCaseStudy[] = [
         tocLabel: "People analytics",
         title: "Finding one person across dozens of feeds",
         paragraphs: [
-          "Watching every camera at once does not scale. When an incident happens, operators need to narrow down who was where, what they were doing, and which camera caught them.",
-          "People Analytics organizes detections by face, appearance, camera location, alert history, and behavior highlights such as loitering, running, restricted entry, and crowd detection. From any result, Smart Search lets operators jump straight into matching footage instead of scrubbing blind.",
+          "People Analytics filters sightings by face, camera zone, and behavior highlights like loitering or restricted entry, so investigations start from clues instead of blind rewinding.",
         ],
         media: [
           {
@@ -355,8 +381,7 @@ export const PROJECTS: ProjectCaseStudy[] = [
             width: 1189,
             height: 879,
             alt: "Teletraan People Analytics view showing sightings count, behavior highlights, and recent sightings list",
-            caption:
-              "People Analytics groups sightings by behavior highlights, camera location, and alert history so investigations start from filtered clues.",
+            caption: "People Analytics filtered by sightings and behavior highlights.",
             aspect: "4/3",
           },
           {
@@ -365,8 +390,7 @@ export const PROJECTS: ProjectCaseStudy[] = [
             width: 1189,
             height: 879,
             alt: "Teletraan smart search and quick alert popup inspection UI",
-            caption:
-              "Smart Search cross-filters people, alerts, and camera locations without kicking operators out of their current context.",
+            caption: "Smart Search filtering people, alerts, and camera zones.",
             aspect: "4/3",
           },
         ],
@@ -374,26 +398,23 @@ export const PROJECTS: ProjectCaseStudy[] = [
       {
         id: "alerts",
         tocLabel: "Alert triage",
-        title: "Triaging threats without losing sight of the room",
+        title: "Triaging threats without losing the room",
         paragraphs: [
-          "Real incidents rarely arrive one at a time. A single triggered threat needs immediate inspection without blanking out the rest of the floor, and a busy shift can produce several alerts within minutes.",
-          "I designed the alert popup for fast single-event review and paired it with a multi-alert queue so concurrent branch alerts stack cleanly instead of competing for attention across overlapping modals.",
+          "A single alert popup keeps active cameras visible during inspection. When several alerts hit at once, a clean queue stops modals from piling over each other.",
         ],
         media: [
           {
             type: "video",
             src: "/media/teletraan/alert-popup.mp4",
             alt: "Interactive alert popup workflow video",
-            caption:
-              "Single alert popup: inspecting a triggered threat event and acting on it while active camera context stays close.",
+            caption: "Inspecting a live alert without leaving active camera feeds.",
             aspect: "16/9",
           },
           {
             type: "video",
             src: "/media/teletraan/multiple-alert.mp4",
             alt: "Handling multiple simultaneous security alerts",
-            caption:
-              "Multi-alert queue: stepping through concurrent alerts across a branch without losing track of what is still open.",
+            caption: "Reviewing multiple branch alerts in a single queue.",
             aspect: "16/9",
           },
         ],
@@ -401,20 +422,24 @@ export const PROJECTS: ProjectCaseStudy[] = [
       {
         id: "mobile",
         tocLabel: "Field reporting",
-        title: "Field reporting built around a deliberate privacy wall",
+        title: "Field reporting with a clear privacy wall",
         paragraphs: [
-          "The mobile app does not try to shrink the dashboard onto a phone. It centers on one main action, Report Observation, guided with quick prompts for text descriptions, voice notes, photos, or audio clips alongside auto-detected location that the reporter can verify and edit before sending.",
-          "Just as important is what the mobile app refuses to show. Once an observation is sent, the reporter can see their submission history inside My Reports, while internal escalation, review status, and follow-up stay restricted to authorized operators inside the SOUNDWAVE Reports Inbox.",
+          "On mobile, one primary action leads the screen: Report Observation. Staff attach notes, voice clips, or photos and verify their location before sending.",
         ],
-        pullQuote:
-          "“Field staff can confirm what they reported. Internal escalation stays inside the SOUNDWAVE inbox for authorized operators.”",
+        tapedQuotes: [
+          {
+            text: "“Field staff confirm what they sent. Internal investigation stays inside SOUNDWAVE for authorized operators.”",
+            bg: "#6e2282",
+            ink: "#ffffff",
+            tilt: -0.7,
+          },
+        ],
         media: [
           {
             type: "video",
             src: "/media/teletraan/mobile-app.mp4",
             alt: "Teletraan mobile app observation reporting walkthrough",
-            caption:
-              "Teletraan mobile flow: capturing a field observation, verifying location, and confirming submission.",
+            caption: "Mobile observation reporting and location check.",
             aspect: "16/9",
           },
         ],
@@ -433,47 +458,60 @@ export const PROJECTS: ProjectCaseStudy[] = [
       "AI-powered health and wellness app combining personalized nutrition, fitness tracking, and community circles.",
     company: "Kulawise",
     role: "Founding Product Designer",
-    timeline: "May 2025 to 2026",
-    status: "Shipped and live",
-    platform: "iOS and Android mobile app",
+    year: "2025",
+    status: "Live on stores",
+    platform: "iOS and Android",
+    collaborators: [
+      {
+        name: "Wisdom Umanah",
+        role: "Collaborator",
+        href: "https://www.linkedin.com/in/wisdomumanah/",
+      },
+    ],
+    links: [
+      {
+        label: "App Store",
+        href: "https://apps.apple.com/us/app/kulawise/id6761377214",
+      },
+      {
+        label: "Google Play",
+        href: "https://play.google.com/store/apps/details?id=com.kulawise.app",
+      },
+    ],
     cover: "/media/kulawise/cover.jpg",
-    coverWidth: 530,
-    coverHeight: 398,
+    coverWidth: 1152,
+    coverHeight: 864,
     coverAlt: "Kulawise mobile app screens showing onboarding goal summary, home dashboard, and activity log",
     landingImage: "/media/kulawise/cover.jpg",
-    landingWidth: 530,
-    landingHeight: 398,
+    landingWidth: 1152,
+    landingHeight: 864,
     landingAlt: "Kulawise mobile app screens showing onboarding goal summary, home dashboard, and activity log",
     summary:
       "Designing personalized onboarding, AI meal planning, pantry-aware cooking, and trustworthy daily health tracking for a shipped wellness app.",
     openingHook: [
-      "Most health apps ask you to behave like a spreadsheet. Weigh every gram, log every snack, and try to keep up with generic meal plans that ignore what is actually sitting in your kitchen or what you can afford this week.",
-      "AI chat wrappers swing to the opposite extreme. They give fast suggestions with no memory of your daily calories, your workout check-ins, or your habits.",
-      "Kulawise was built to live in the middle as an everyday health and wellness app combining personalized nutrition, fitness tracking, behavioral nudges, and social accountability.",
+      "Most health apps feel like rigid spreadsheets that ignore what is in your kitchen or what you can spend this week.",
+      "Kulawise ties personal goals, meal ideas, pantry items, and daily activity into one calm mobile habit.",
     ],
-    roleSummary:
-      "As Founding Product Designer, I worked across onboarding, Kula AI interactions, smart meal planning, pantry matching, activity logging, UX writing, design system components, and App Store storytelling for a live mobile app. Where a feature was explored as a concept rather than shipped, it is noted clearly below.",
     challenge:
-      "Health routines fall apart when setup feels intrusive, AI suggestions feel unrealistic for home cooking or budgets, and one accidental tap corrupts a whole day of tracking.",
+      "Keep setup meaningful, make meal suggestions realistic for everyday cooking, and stop accidental taps from ruining daily logs.",
     outcome:
-      "Shipped a live mobile product grounded in clear personalization, unmistakable distinctions between quick suggestions and 30-day plans, pantry-aware meals, and plainspoken safety checks in daily logging.",
+      "Shipped live on the App Store and Google Play with clear onboarding, pantry-aware meal planning, and plainspoken safety checks.",
     outcomePoints: [
-      "Built an onboarding flow where every body, diet, and budget input directly feeds an immediate daily target summary.",
-      "Separated instant meal recommendations from structured 30-day plans so users never commit by accident.",
-      "Added explicit fasting confirmation rules and pantry toggles to keep daily AI suggestions grounded in real life.",
+      "Connected onboarding answers directly to a clear daily target summary.",
+      "Separated instant meal ideas from full 30-day plans so choices stay unmistakable.",
+      "Added plain fasting confirmations and pantry toggles grounded in everyday routines.",
     ],
     learnings: [
-      "In health software, tiny copy decisions carry as much weight as visual polish. One clear question before logging a fast prevents a day of misleading data far better than an extra settings toggle.",
-      "It also helped to stay honest about what belongs in version one versus what stays an explored idea. Separating shipped flows from concepts like menu video scanning kept the product focused and easier to build.",
+      "Small pieces of UX writing prevent bad data better than extra settings.",
+      "Keeping explored concepts separate from shipped flows kept version one sharp.",
     ],
     sections: [
       {
         id: "onboarding",
         tocLabel: "Onboarding",
-        title: "Onboarding that earns every question it asks",
+        title: "Onboarding that earns every question",
         paragraphs: [
-          "Nobody enjoys a long sign-up quiz that disappears into a generic home screen. Every input in Kulawise onboarding was framed around what Kula AI needs to build a useful plan: weight, height, target goal, TDEE calculations, body-goal categories (Wise Lean, Chubby, Bulky), dietary preferences, and food budget considerations.",
-          "The final card closes the loop immediately. Before asking users to do anything else, it shows their weekly pace, daily calorie deficit or surplus, and daily target so the reason behind every question is visible right away.",
+          "Weight, height, body goals (Wise Lean, Chubby, Bulky), food preferences, and budget all feed directly into a single summary card showing weekly pace and daily calorie target.",
         ],
         media: [
           {
@@ -482,8 +520,7 @@ export const PROJECTS: ProjectCaseStudy[] = [
             width: 1189,
             height: 876,
             alt: "Kulawise onboarding screens for weight ruler, height slider, and personalized target summary",
-            caption:
-              "Personalized onboarding pairing tactile weight and height pickers with an immediate calorie and pace summary.",
+            caption: "Weight, height, and goal screens leading into a daily target.",
             aspect: "4/3",
           },
         ],
@@ -491,21 +528,34 @@ export const PROJECTS: ProjectCaseStudy[] = [
       {
         id: "meal-planning",
         tocLabel: "Meal planning",
-        title: "Separating quick ideas from a 30-day commitment",
+        title: "Quick ideas versus a 30-day plan",
         paragraphs: [
-          "When we looked at how people ask an AI coach for food help, two very different moments showed up. Sometimes you just want one dinner idea right now. Other times you want a full structured schedule for the month.",
-          "Putting both behind the same button created confusion, so we separated Generate Recommendation from 30-day Plan. Inside Pantry and Grocery Management, a dedicated toggle lets Kula AI build meals around ingredients already at home rather than inventing a new shopping list every night.",
+          "People either wanted one dinner idea right now or a structured month ahead. We split those paths clearly and linked meal ideas to what is already at home.",
         ],
-        decisions: [
+        rows: [
           {
-            title: "Shipped: Pantry-aware meal planning",
-            detail:
-              "Users toggle whether Kula AI should draw from saved kitchen ingredients first, turning pantry inventory directly into practical suggestions.",
+            icon: "sparkles",
+            color: "#67e8f9",
+            title: "Generate Recommendation",
+            detail: "Fast single-meal suggestions without committing to a schedule.",
           },
           {
-            title: "Explored concept: Menu video scanning",
-            detail:
-              "We explored an eight-second restaurant menu video scan where Kula AI reads the options and highlights the top three matches for the user’s goal. It stayed documented as a concept exploration rather than a shipped flow.",
+            icon: "layout",
+            color: "#93c5fd",
+            title: "30-day Plan",
+            detail: "Structured monthly plan clearly separated from quick ideas.",
+          },
+          {
+            icon: "utensils",
+            color: "#facc15",
+            title: "Pantry Matching",
+            detail: "Toggle to generate meals from ingredients already in the kitchen.",
+          },
+          {
+            icon: "compass",
+            color: "#c4b5fd",
+            title: "Menu Scan (explored concept)",
+            detail: "An eight-second restaurant menu scan idea surfacing top three matches.",
           },
         ],
         media: [
@@ -515,8 +565,7 @@ export const PROJECTS: ProjectCaseStudy[] = [
             width: 1189,
             height: 876,
             alt: "Kulawise pantry and grocery management UI screens",
-            caption:
-              "Pantry and grocery management connecting what is already in the kitchen directly to AI meal generation.",
+            caption: "Pantry matching turns kitchen ingredients into meal ideas.",
             aspect: "4/3",
           },
         ],
@@ -524,13 +573,18 @@ export const PROJECTS: ProjectCaseStudy[] = [
       {
         id: "logging",
         tocLabel: "Daily logging",
-        title: "Microcopy that stops accidental data before it happens",
+        title: "Microcopy that prevents accidental logs",
         paragraphs: [
-          "Daily health logs get messy fast when buttons accept contradictory states. Inside Activities, the Fasted Today action follows two strict rules rather than trusting a single tap blindly.",
-          "If the user has already logged meals for the day, Fasted Today is disabled. If zero meals are logged and they tap it, the app pauses and asks a plain question with two clear answers before recording the fast.",
+          "Inside Activities, Fasted Today locks once meals are logged. With zero meals logged, tapping it asks for a quick plain confirmation before saving.",
         ],
-        pullQuote:
-          "“You mean you didn’t eat at all today?” with two plain choices: “I did” and “I did not.”",
+        tapedQuotes: [
+          {
+            text: "“You mean you didn’t eat at all today?” — two plain choices: “I did” and “I did not.”",
+            bg: "#00c3d0",
+            ink: "#141414",
+            tilt: 0.6,
+          },
+        ],
         media: [
           {
             type: "image",
@@ -538,8 +592,7 @@ export const PROJECTS: ProjectCaseStudy[] = [
             width: 1189,
             height: 876,
             alt: "Kulawise activity log, calorie intake ring, and meal logging interface",
-            caption:
-              "Activity and food logging combining calorie intake rings, macros, steps, gym check-ins, and safeguarded fasting states.",
+            caption: "Daily calories, macros, gym check-in, and fasting log.",
             aspect: "4/3",
           },
         ],
@@ -547,18 +600,16 @@ export const PROJECTS: ProjectCaseStudy[] = [
       {
         id: "ecosystem",
         tocLabel: "Ecosystem & story",
-        title: "Extending the product into community, pricing, and App Store story",
+        title: "Product modules and App Store story",
         paragraphs: [
-          "Beyond individual screens, I collaborated on additional UI modules and worked across the wider Kulawise ecosystem: Kula Circles for accountability, Family Plus, Health Credits, and early pricing discussions comparing $7 and $10 monthly plans against $70 and $100 annual tiers.",
-          "I also planned App Store feature creatives centered on real everyday actions, spotlighting Gym Check-in, Meal Recommendations, and Meal Logging so first-time visitors immediately see what the app helps them do.",
+          "Alongside core flows, I collaborated on connected screens, Kula Circles, Family Plus, and App Store launch creatives built around Gym Check-in, Meal Recommendations, and Meal Logging.",
         ],
         media: [
           {
             type: "video",
             src: "/media/kulawise/collaborated-ui.mp4",
             alt: "Walkthrough of collaborated UI modules in Kulawise",
-            caption:
-              "Collaborated UI and prototype walkthroughs spanning connected flows across the Kulawise mobile app.",
+            caption: "Connected mobile flows designed across the Kulawise app.",
             aspect: "16/9",
           },
           {
@@ -567,8 +618,7 @@ export const PROJECTS: ProjectCaseStudy[] = [
             width: 2151,
             height: 860,
             alt: "Kulawise App Store and social feature presentation creatives",
-            caption:
-              "App Store and social presentation frames highlighting Gym Check-in, meal recommendations, and daily logging.",
+            caption: "Launch and App Store visuals built around everyday habits.",
             aspect: "4/3",
           },
         ],
@@ -582,14 +632,14 @@ export const PROJECTS: ProjectCaseStudy[] = [
     tabLeftPx: 343,
     title: "Fuudi",
     subtitle:
-      "Bridging global food discovery, hands-free AI cooking guidance, and live kitchen battles.",
+      "Global food discovery, hands-free cooking guidance, and live kitchen battles.",
     landingShortDescription:
       "A global cooking community for discovering recipes, sharing food, and exploring AI-assisted cooking.",
-    company: "Personal Project",
-    role: "UI/UX Designer",
-    timeline: "2024 to 2025",
-    status: "Concept and prototype",
-    platform: "iOS and Android mobile app",
+    company: "Fuudi",
+    role: "Product Designer (Contract)",
+    year: "2026",
+    status: "Design concept (not yet built)",
+    platform: "iOS and Android",
     cover: "/media/fuudi/cover.jpg",
     coverWidth: 1189,
     coverHeight: 876,
@@ -599,35 +649,30 @@ export const PROJECTS: ProjectCaseStudy[] = [
     landingHeight: 876,
     landingAlt: "Fuudi mobile app cover showing global recipe discovery and Cheesy tteokbokki recipe details",
     summary:
-      "A mobile-first cooking platform pairing recipes from 146+ countries with hands-free AI guidance, community groups, and live split-screen cooking battles.",
+      "Contract mobile product design for a North American cooking audience, pairing 146+ global cuisines with AI cooking mode and live battles.",
     openingHook: [
-      "Saving a recipe video takes one tap. Actually cooking from it is a different story.",
-      "Your hands are covered in oil, the clip moves too fast, and you end up scrubbing back ten seconds over and over while a pan heats up on the stove. Traditional recipe blogs solve the pacing problem, only to bury ingredients beneath three screens of text.",
-      "Fuudi started from one question: what happens if food discovery, step-by-step AI guidance, and social cooking live inside one thumb-friendly mobile experience?",
+      "Designed on contract for a North American cooking audience. Saving recipe clips takes one tap, yet cooking from a fast video with messy hands is frustrating.",
+      "Fuudi brings global discovery, step-by-step guidance, and social cooking into one thumb-friendly app.",
     ],
-    roleSummary:
-      "I designed the end-to-end visual system, discovery feed, interactive country exploration, recipe and AI Cooking Mode flows, community chat, creator analytics, and live cooking battle prototypes.",
     challenge:
-      "Short-form food videos are fun to watch but awkward to cook from, while recipe databases feel quiet and solitary. Fuudi needed to shift smoothly from high-energy discovery into calm, readable kitchen instructions.",
+      "Shift smoothly between energetic short-form food discovery and calm, readable instructions you can follow next to a stove.",
     outcome:
-      "Created a cohesive mobile concept and interactive prototype spanning 146+ country cuisines, per-step AI cooking timers, group communities, and live battle voting.",
+      "Delivered a complete mobile product design and interactive prototype. The product has not yet been built.",
     outcomePoints: [
-      "Designed a dark, photography-first discovery feed paired with an interactive Country Map for browsing 146+ cuisines.",
-      "Built a structured Recipe Detail and AI Cooking Mode with dynamic serving scaling, shopping list generation, voice prompts, and per-step timers.",
-      "Connected solo cooking to social energy through cuisine groups, creator analytics, and split-screen live cooking battles.",
+      "Designed a dark photography-first feed paired with an interactive country map across 146+ cuisines.",
+      "Created a hands-free AI Cooking Mode with scalable servings, shopping lists, voice prompts, and per-step timers.",
+      "Added cuisine group chats, creator profiles, and split-screen live cooking battles.",
     ],
     learnings: [
-      "Social feeds and stove-side instructions ask for completely different tempos. The feed can stay energetic and full-bleed, while cooking mode needs big tap targets, short lines, and timers you can hear instead of watch.",
-      "Designing both sides in one prototype helped me notice when visual flair gets in the way of a practical action.",
+      "Browsing and cooking need different tempos: bold visuals in the feed, big calm targets in cooking mode.",
     ],
     sections: [
       {
         id: "discovery",
         tocLabel: "Discovery",
-        title: "Visual-first discovery across 146+ cuisines",
+        title: "Visual discovery across 146+ cuisines",
         paragraphs: [
-          "Onboarding stays quick so people get straight to food rather than filling out long preference walls. Built on a focused dark canvas, photography and short videos lead every screen while navigation stays comfortably within thumb reach.",
-          "Instead of locking discovery to a single search box, Fuudi lets users bounce between a vertical discovery feed, cuisine filters, and a regional country map covering 146+ countries.",
+          "Short onboarding drops users straight into food photography and video clips on a dark, thumb-friendly canvas.",
         ],
         media: [
           {
@@ -636,16 +681,14 @@ export const PROJECTS: ProjectCaseStudy[] = [
             width: 1189,
             height: 876,
             alt: "Fuudi authentication and onboarding screens",
-            caption:
-              "Onboarding and authentication designed to capture cuisine interests quickly and drop users straight into the feed.",
+            caption: "Quick cuisine onboarding straight into the recipe feed.",
             aspect: "4/3",
           },
           {
             type: "video",
             src: "/media/fuudi/home-page-bold.mp4",
             alt: "Fuudi animated home feed prototype",
-            caption:
-              "Home feed motion prototype showing thumb-friendly recipe browsing and quick saves.",
+            caption: "Thumb-friendly home feed motion and quick saves.",
             aspect: "16/9",
           },
         ],
@@ -653,10 +696,29 @@ export const PROJECTS: ProjectCaseStudy[] = [
       {
         id: "cooking-mode",
         tocLabel: "AI cooking mode",
-        title: "From watching a dish to cooking it step by step",
+        title: "From watching a clip to cooking step by step",
         paragraphs: [
-          "Every recipe screen breaks down what cooks actually need before turning on a burner: scalable servings, clean Ingredients, Watch Shorts, and Tips tabs, and one-tap shopping list generation.",
-          "Tapping Start Cooking shifts the screen into AI Cooking Mode. It runs either floating or full-screen with voice and text prompts, next-step guidance, context-aware suggestions, and dedicated timer alerts per step so your hands can stay on the knife and pan.",
+          "Recipe screens stay structured and scannable, then switch into guided cooking mode once you pick up a pan.",
+        ],
+        rows: [
+          {
+            icon: "globe",
+            color: "#fdba74",
+            title: "Country Map",
+            detail: "Explore regional dishes visually across more than 146 countries.",
+          },
+          {
+            icon: "utensils",
+            color: "#facc15",
+            title: "Structured Recipe View",
+            detail: "Scalable servings, Ingredients, Shorts, Tips, and one-tap shopping lists.",
+          },
+          {
+            icon: "sparkles",
+            color: "#93c5fd",
+            title: "AI Cooking Mode",
+            detail: "Floating or full-screen guidance with voice prompts and per-step timers.",
+          },
         ],
         media: [
           {
@@ -665,16 +727,14 @@ export const PROJECTS: ProjectCaseStudy[] = [
             width: 1189,
             height: 876,
             alt: "Fuudi home feed, recipe detail screen, and Explore Map view",
-            caption:
-              "Recipe detail and interactive country map connecting visual browsing to clear prep structure.",
+            caption: "Recipe detail alongside the interactive country map.",
             aspect: "4/3",
           },
           {
             type: "video",
             src: "/media/fuudi/recipe-viewed.mp4",
             alt: "Interactive recipe detail and cooking flow prototype",
-            caption:
-              "Recipe interaction prototype moving through ingredients, embedded video shorts, and cooking controls.",
+            caption: "Moving through ingredients, shorts, and step-by-step cooking.",
             aspect: "16/9",
           },
         ],
@@ -682,10 +742,9 @@ export const PROJECTS: ProjectCaseStudy[] = [
       {
         id: "community",
         tocLabel: "Live & community",
-        title: "Making home cooking social and live",
+        title: "Turning home cooking into a live event",
         paragraphs: [
-          "Cooking gets better when people compare plates and share shortcuts. Fuudi adds cuisine-based communities with group chat, creator profiles with post analytics, and live streaming built around interactive play.",
-          "For head-to-head fun, split-screen cooking battles pair two live cooks on one screen with real-time reaction overlays and audience voting.",
+          "Cuisine groups keep conversations going after dinner, while split-screen live cooking battles pair two cooks with real-time reactions and voting.",
         ],
         media: [
           {
@@ -694,16 +753,14 @@ export const PROJECTS: ProjectCaseStudy[] = [
             width: 1189,
             height: 876,
             alt: "Fuudi community groups and chat screens",
-            caption:
-              "Cuisine communities and group chat for sharing attempts, substitutions, and everyday tips.",
+            caption: "Cuisine groups and chat for sharing dishes and tips.",
             aspect: "4/3",
           },
           {
             type: "video",
             src: "/media/fuudi/live-and-social.mp4",
             alt: "Fuudi live streaming and cooking battle interface prototype",
-            caption:
-              "Live streams and split-screen cooking battles with live reaction overlays and real-time audience voting.",
+            caption: "Split-screen live cooking battle with reactions and voting.",
             aspect: "16/9",
           },
           {
@@ -712,8 +769,7 @@ export const PROJECTS: ProjectCaseStudy[] = [
             width: 1189,
             height: 876,
             alt: "Fuudi creator profile and recipe engagement analytics",
-            caption:
-              "Creator profile and engagement analytics tracking saved dishes, posts, and community reach.",
+            caption: "Creator profile and saved recipe engagement.",
             aspect: "4/3",
           },
         ],
@@ -727,13 +783,13 @@ export const PROJECTS: ProjectCaseStudy[] = [
     tabLeftPx: 501,
     title: "Landrush",
     subtitle:
-      "A lean, map-first land marketplace built around honest verification and spam-free inspections.",
+      "Map-first land discovery with honest verification badges and spam-free inspections.",
     landingShortDescription:
       "A land discovery platform for exploring property listings, checking details, and booking inspections.",
-    company: "MVP Product Design",
+    company: "Landrush",
     role: "Product Designer",
-    timeline: "2025",
-    status: "Lean MVP",
+    year: "2026",
+    status: "MVP design (not yet built)",
     platform: "Mobile app",
     cover: "/media/landrush/cover.jpg",
     coverWidth: 1189,
@@ -744,60 +800,30 @@ export const PROJECTS: ProjectCaseStudy[] = [
     landingHeight: 1080,
     landingAlt: "Landrush mobile app cover showing splash screen, onboarding map arcs, and home land listings",
     summary:
-      "Designing a lean, map-first land discovery and inspection booking MVP with honest document badges and decentralized Sia storage.",
+      "Designing a lean, map-first land discovery and inspection booking MVP focused on honest status badges and private contact reveal.",
     openingHook: [
-      "Searching for land to buy or lease rarely feels straightforward. Listings live across scattered chats, buyers have no easy way to tell whether documents exist, and owners start fielding random calls the moment their phone number goes public.",
-      "When scoping a first release for Landrush, the temptation was to design everything at once: escrow payments, full legal verification portals, and dispute tooling.",
-      "Instead, we trimmed version one down to seven core MVP capabilities that help a buyer find a plot, check what has been uploaded, and book a real inspection without inviting spam.",
+      "Finding land usually means scattered listings, unclear documents, and spam calls the moment an owner’s phone number goes public.",
+      "Landrush trims version one down to clean map browsing, clear document states, and real inspection booking.",
     ],
-    roleSummary:
-      "Working directly from the Landrush MVP Feature Document, I designed role-aware onboarding, map and list discovery, listing creation, Sia-backed document upload feedback, verification badges, and the inspection booking flow.",
     challenge:
-      "How do you help buyers trust land listings and protect listers from spam in a lean v1, without overpromising legal verification or building complex payment rails before the marketplace proves itself?",
+      "Build buyer trust and protect listers from spam inside a lean first release without overpromising full legal verification.",
     outcome:
-      "Delivered a focused mobile MVP centered on four core pillars: role-based Auth, Map and List Discovery, Sia-backed Listings, and post-booking contact reveal.",
+      "Designed a focused mobile MVP for discovery, listings, and inspection booking. The product has not yet been built.",
     outcomePoints: [
-      "Kept MVP scope tight around Must-Have core flows while explicitly deferring in-app payments and advanced legal adjudication.",
-      "Replaced vague trust claims with two honest states: Unverified or Document Uploaded.",
-      "Protected lister privacy by revealing contact details only after a buyer confirms an inspection date and time.",
+      "Separated buyer and lister onboarding so each role sees the right home screen right away.",
+      "Replaced vague trust labels with two honest states: Unverified or Document Uploaded.",
+      "Protected lister privacy by revealing contact details only after an inspection slot is confirmed.",
     ],
     learnings: [
-      "Honest constraints build more trust than pretend certainty. Calling a listing Document Uploaded instead of Verified respects what a version-one product can genuinely prove.",
-      "Separating Must-Have from Deferred early kept every screen sharper and easier to ship.",
+      "Honest labels build more trust than overbuilt promises. Calling a listing Document Uploaded sets accurate expectations.",
     ],
     sections: [
       {
-        id: "scope",
-        tocLabel: "MVP scope",
-        title: "Cutting version one down to what actually builds trust",
-        paragraphs: [
-          "Early scoping drew hard lines around what belonged in launch one. Rather than burying the product under legal dashboards and checkout flows, every screen maps cleanly to a real step in getting two serious people to an inspection.",
-        ],
-        decisions: [
-          {
-            title: "Must-have core",
-            detail:
-              "Role-aware email or phone authentication (Viewer and Lister), map and list discovery with filters, listing creation with document upload, and date/time inspection booking.",
-          },
-          {
-            title: "Nice-to-have polish",
-            detail:
-              "Offline caching for browsed listings and background upload status feedback so slow connections never stall listing creation.",
-          },
-          {
-            title: "Explicitly deferred",
-            detail:
-              "In-app payment rails and advanced legal title verification were kept out of v1 so the team could validate real discovery and booking behavior first.",
-          },
-        ],
-      },
-      {
         id: "discovery",
         tocLabel: "Map discovery",
-        title: "Switching cleanly between map pins and land details",
+        title: "Map-first browsing with clear roles",
         paragraphs: [
-          "Authentication separates Viewers (buyers and lessees) from Listers right from entry using email or phone sign-in. Once inside, browsing flips smoothly between clean listing cards and color-coded map pins for Buy, Lease, and Distress sale plots.",
-          "Location and category filters stay close at hand so users can inspect plot size, gallery photos, land metadata, and verification state before committing to a site visit.",
+          "Onboarding tailors entry for viewers and land listers. Inside the app, buyers switch smoothly between listing cards and color-coded map pins for Buy, Lease, and Distress sale plots.",
         ],
         media: [
           {
@@ -806,8 +832,7 @@ export const PROJECTS: ProjectCaseStudy[] = [
             width: 1189,
             height: 876,
             alt: "Landrush authentication and onboarding screens",
-            caption:
-              "Onboarding and authentication tailoring entry cleanly for viewers and land listers.",
+            caption: "Role-based onboarding for buyers and land listers.",
             aspect: "4/3",
           },
           {
@@ -816,8 +841,7 @@ export const PROJECTS: ProjectCaseStudy[] = [
             width: 1189,
             height: 876,
             alt: "Landrush home listing cards, farmland detail view, and interactive map pins",
-            caption:
-              "Discovery and map search letting users switch between listing cards, plot details, and color-coded map pins.",
+            caption: "Switching between land cards, plot details, and map pins.",
             aspect: "4/3",
           },
         ],
@@ -825,13 +849,38 @@ export const PROJECTS: ProjectCaseStudy[] = [
       {
         id: "trust",
         tocLabel: "Trust & booking",
-        title: "Honest document badges and post-booking contact reveal",
+        title: "Honest badges and spam-free inspections",
         paragraphs: [
-          "Listing creation pairs a location picker with decentralized media and document storage powered by Sia, hashing uploaded files in the background so proofs stay intact without freezing the form.",
-          "Because automated checking cannot replace a lawyer in version one, every listing carries one of two plain badges: Unverified or Document Uploaded. And to cut spam calls for owners, contact details stay hidden until a viewer actually picks a date, picks a time, and confirms an inspection booking.",
+          "Every decision around uploading, badges, and booking focuses on reducing guesswork for buyers and noise for owners.",
         ],
-        pullQuote:
-          "“Unverified or Document Uploaded. Contact details unlock only after an inspection date and time are confirmed.”",
+        rows: [
+          {
+            icon: "map",
+            color: "#86efac",
+            title: "Simple Listing Creation",
+            detail: "Straightforward form for plot details, photos, location picker, and documents.",
+          },
+          {
+            icon: "shield",
+            color: "#facc15",
+            title: "Honest Status Badges",
+            detail: "Plain two-state indicators showing Unverified or Document Uploaded.",
+          },
+          {
+            icon: "lock",
+            color: "#67e8f9",
+            title: "Post-Booking Contact Reveal",
+            detail: "Phone and contact details appear only after a viewer confirms an inspection.",
+          },
+        ],
+        tapedQuotes: [
+          {
+            text: "“Contact details stay hidden until an inspection date and time are confirmed.”",
+            bg: "#34c759",
+            ink: "#141414",
+            tilt: -0.6,
+          },
+        ],
         media: [
           {
             type: "image",
@@ -839,8 +888,7 @@ export const PROJECTS: ProjectCaseStudy[] = [
             width: 1189,
             height: 876,
             alt: "Landrush popup states and verification indicator UI components",
-            caption:
-              "Verification indicators and upload modal states keeping document status honest and easy to read.",
+            caption: "Clear document status badges and confirmation prompts.",
             aspect: "4/3",
           },
           {
@@ -849,8 +897,7 @@ export const PROJECTS: ProjectCaseStudy[] = [
             width: 1189,
             height: 876,
             alt: "Landrush inspection booking date and time flow",
-            caption:
-              "Inspection booking flow: picking a slot, confirming the visit, and revealing lister contact details afterward.",
+            caption: "Booking an inspection slot before revealing lister contact.",
             aspect: "4/3",
           },
         ],
@@ -864,12 +911,12 @@ export const PROJECTS: ProjectCaseStudy[] = [
     tabLeftPx: 638,
     title: "Jellopages",
     subtitle:
-      "Evolving a simple page generator into a guided AI landing page creation and publishing platform.",
+      "A guided AI landing page builder from first brand choice to custom domain.",
     landingShortDescription:
       "An AI-powered landing page builder for creating, customizing, and publishing websites.",
     company: "Jellosite",
     role: "UI/UX Designer (Contract)",
-    timeline: "Nov 2025 to Jan 2026",
+    year: "2025",
     status: "Product redesign",
     platform: "Web application",
     cover: "/media/jellopages/cover.jpg",
@@ -881,98 +928,92 @@ export const PROJECTS: ProjectCaseStudy[] = [
     landingHeight: 970,
     landingAlt: "Jellopages multi-step setup showing Visual Identity and Layout and Structure selection",
     summary:
-      "Evolving a basic page generator into an end-to-end AI landing page platform, from guided onboarding and prompt-based editing to integrations and domain publishing.",
+      "Redesigning onboarding, template discovery, conversational AI editing, and publishing flows for Jellopages at Jellosite.",
     openingHook: [
-      "Most business owners do not want to spend an afternoon adjusting padding inside a blank web builder. They want a sharp landing page live today.",
-      "Basic AI generators promise speed, then drop you onto a generic first draft with no clean path to adjust the brand look, attach tracking, capture leads, or buy a real domain.",
-      "At Jellosite, Jellopages needed to grow beyond a quick generator into a full creation and management workspace where non-technical teams can go from first idea to published domain in one place.",
+      "Founders want a branded landing page live today, not a blank canvas of nested boxes. Basic AI generators swing too far and leave users stuck after one generic draft.",
+      "Following a UX audit at Jellosite, I redesigned the flow to capture brand direction visually before AI generates the page.",
     ],
-    roleSummary:
-      "Working on contract as UI/UX Designer across Jellopages and Jello Studio, I ran a platform UX audit, mapped user flows and information architecture, designed the guided four-step creator setup, and shaped the AI generation and conversational editing experience.",
     challenge:
-      "People wanted fast AI output without surrendering brand taste, and once a draft appeared, they needed plain-language editing, tracking integrations, and domain setup without hopping across external tools.",
+      "Give non-technical teams fast AI generation with real visual control, plain-language editing, and a clean path to publish.",
     outcome:
-      "Restructured Jellopages around five connected stages: Getting started, Creating with AI, Customizing via natural-language prompts, Integrating growth tools, and Publishing on a custom domain.",
+      "Restructured Jellopages into a guided four-step setup paired with template switching, conversational edits, and unified publishing flows.",
     outcomePoints: [
-      "Turned a vague prompt box into a guided four-step setup capturing Brand Essentials, Visual Identity, Layout and Structure, and Review before generation.",
-      "Placed template discovery in both Onboarding and the Dashboard so users can switch directions later without starting from zero.",
-      "Connected editing, Facebook Pixel, Lead Generation Forms, AI Customer Support, and domain purchase into one unified workspace.",
+      "Replaced a blank prompt box with a visual four-step onboarding flow.",
+      "Placed template selection in both onboarding and the dashboard so users can switch directions later.",
+      "Designed clear loading feedback, tool connection states, and domain selection flows inside one workspace.",
     ],
     learnings: [
-      "AI generation works best when the product captures a little taste upfront. Letting people point at a visual layout structure instead of typing layout jargon saves minutes of back-and-forth prompts.",
-      "Clear processing states matter just as much as the final output. Showing what is being assembled keeps users calm while AI builds the page.",
+      "Letting people point at a layout structure saves far more time than asking them to describe design taste in text.",
     ],
     sections: [
       {
-        id: "audit",
+        id: "setup",
         tocLabel: "Guided setup",
-        title: "Auditing the funnel and capturing brand taste upfront",
+        title: "Capturing brand taste before AI builds a draft",
         paragraphs: [
-          "Following a platform UX audit at Jellosite, the biggest gap showed up right at the start. Asking users for a blank prompt forced them to describe visual taste and page layout in prose before seeing any structure.",
-          "I reorganized setup into four focused steps so Jellopages gathers brand direction visually before generating a single pixel. Template styles live in two places: inside onboarding (shaped by setup answers) and inside the main dashboard so creators can try another direction later without rebuilding everything.",
+          "Setup breaks brand direction into four quick visual steps. Template switching also lives inside the main dashboard so users never have to start over.",
         ],
-        decisions: [
+        rows: [
           {
-            title: "1. Brand Essentials",
-            detail:
-              "Captures what the business offers, who it speaks to, and the core page goal so generated copy starts relevant.",
+            index: "01",
+            icon: "message",
+            color: "#93c5fd",
+            title: "Brand Essentials",
+            detail: "Captures the business offer, audience, and main page goal.",
           },
           {
-            title: "2. Visual Identity",
-            detail:
-              "Collects logo upload, brand colors, and visual tone so the generated page reflects the brand rather than a default preset.",
+            index: "02",
+            icon: "sliders",
+            color: "#facc15",
+            title: "Visual Identity",
+            detail: "Logo upload, brand colors, and visual direction before generation.",
           },
           {
-            title: "3. Layout and Structure",
-            detail:
-              "Offers visual structure diagrams including Z-pattern, F-pattern, Grid-breaking, Content-focused, Alternating, Asymmetrical, Single-Column, and Cards layouts.",
+            index: "03",
+            icon: "layout",
+            color: "#c4b5fd",
+            title: "Layout and Structure",
+            detail: "Visual picker with Z-pattern, F-pattern, Cards, Alternating, and Asymmetrical layouts.",
           },
           {
-            title: "4. Review and Generate",
-            detail:
-              "Gives a clean summary before generation starts so users can tweak any detail before AI assembles the draft.",
+            index: "04",
+            icon: "check",
+            color: "#67e8f9",
+            title: "Review and Generate",
+            detail: "Quick check of every choice before AI builds the draft.",
           },
         ],
       },
       {
-        id: "ai-editing",
+        id: "editing",
         tocLabel: "AI editing",
-        title: "Conversational editing and clear generation feedback",
+        title: "Conversational edits with honest loading states",
         paragraphs: [
-          "After the first draft builds, non-technical founders should not have to hunt through nested container panels to change a headline or tighten a section. Drawing inspiration from Lovable’s conversational editing workflow, Jellopages lets users describe edits in plain language.",
-          "Because AI page assembly takes noticeable time, designing calm, honest progress states was critical. Showing live generation feedback reassures the user that the system is working through their exact layout and identity choices rather than stalling.",
+          "Drawing inspiration from Lovable, users describe page updates in plain language while clear generation feedback shows progress during assembly.",
         ],
         media: [
           {
             type: "video",
             src: "/media/jellopages/generating-screen.mp4",
             alt: "Jellopages AI landing page generation loading and preview state",
-            caption:
-              "AI generation state giving clear visual feedback while the landing page assembles from guided setup inputs.",
+            caption: "Live generation feedback while the page builds.",
             aspect: "16/9",
           },
         ],
       },
       {
         id: "publishing",
-        tocLabel: "Integrations & domains",
-        title: "Closing the loop from first prompt to custom domain",
+        tocLabel: "Publishing flow",
+        title: "From draft to published page in one flow",
         paragraphs: [
-          "A landing page is only useful once it can collect leads, measure campaigns, answer visitors, and live at a real web address. Bringing custom integrations and domain purchasing into the same dashboard turned Jellopages from a demo-friendly generator into a working publishing tool.",
-        ],
-        bullets: [
-          "Facebook Pixel integration for tracking visitor activity and measuring ad performance.",
-          "Lead Generation Forms for capturing visitor details directly from the published page.",
-          "AI Customer Support setup for automated visitor assistance with clear connection states.",
-          "Domain search, availability check, and in-flow purchase so teams publish on their own web address without switching platforms.",
+          "The dashboard brings connection flows for Facebook Pixel, Lead Generation Forms, and AI Customer Support alongside domain search and purchase screens.",
         ],
         media: [
           {
             type: "video",
             src: "/media/jellopages/landing-page.mp4",
             alt: "Completed Jellopages generated landing page and editor walkthrough",
-            caption:
-              "Generated landing page output and editor flow preparing the page for integrations and custom-domain publishing.",
+            caption: "Reviewing and refining the generated landing page.",
             aspect: "16/9",
           },
         ],
