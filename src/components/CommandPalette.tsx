@@ -6,9 +6,7 @@ import {
   ArrowRight,
   Copy,
   ExternalLink,
-  Moon,
   Search,
-  Sun,
   Volume2,
   X,
 } from "lucide-react";
@@ -25,13 +23,7 @@ interface PaletteAction {
 
 export function CommandPalette() {
   const router = useRouter();
-  const {
-    theme,
-    toggleTheme,
-    commandOpen,
-    setCommandOpen,
-    playPronunciation,
-  } = useThemeAndSound();
+  const { commandOpen, setCommandOpen, playPronunciation } = useThemeAndSound();
 
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
@@ -75,22 +67,6 @@ export function CommandPalette() {
           }, 700);
         },
       },
-      {
-        id: "toggle-theme",
-        label:
-          theme === "dark" ? "Switch to light theme" : "Switch to dark theme",
-        hint: "Appearance",
-        icon:
-          theme === "dark" ? (
-            <Sun className="h-4 w-4 text-[var(--text-muted)]" />
-          ) : (
-            <Moon className="h-4 w-4 text-[var(--text-muted)]" />
-          ),
-        run: () => {
-          toggleTheme();
-          setCommandOpen(false);
-        },
-      },
     ];
 
     const socialItems: PaletteAction[] = PROFILE.socials.map((s) => ({
@@ -105,7 +81,7 @@ export function CommandPalette() {
     }));
 
     return [...projectItems, ...quickActions, ...socialItems];
-  }, [theme, router, setCommandOpen, playPronunciation, toggleTheme]);
+  }, [router, setCommandOpen, playPronunciation]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -183,7 +159,7 @@ export function CommandPalette() {
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Jump to a case study, copy email, or switch theme"
+            placeholder="Jump to a case study, hear pronunciation, or copy email"
             className="min-h-[44px] w-full rounded-[4px] bg-transparent px-1 text-base text-[var(--text)] placeholder:text-[var(--text-muted)]"
           />
           <button

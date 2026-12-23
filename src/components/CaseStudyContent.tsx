@@ -454,6 +454,9 @@ export function CaseStudyContent({
                           aria-hidden="true"
                           className="pointer-events-none absolute -top-2.5 left-1/2 h-[18px] w-[72px] -translate-x-1/2 rounded-[2px] bg-white/30"
                         />
+                        <p className="mb-1.5 text-[13px] font-medium opacity-80">
+                          {quote.label}
+                        </p>
                         <blockquote
                           style={{ textWrap: "pretty" }}
                           className="text-[18px] font-semibold leading-[1.45] sm:text-[22px]"

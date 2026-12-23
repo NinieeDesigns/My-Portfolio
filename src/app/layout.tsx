@@ -26,25 +26,40 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://aniebietpeter.vercel.app"),
   title: {
     default: "Aniebiet Peter — Product Designer",
     template: "%s · Aniebiet Peter",
   },
   description:
-    "I design digital experiences from the way a product is structured to the smallest things people interact with.",
+    "I design digital experiences from how a product is structured down to the smallest things people interact with.",
+  icons: {
+    icon: "/icon.png",
+    apple: "/icon.png",
+  },
   openGraph: {
+    url: "https://aniebietpeter.vercel.app",
+    siteName: "Aniebiet Peter",
     title: "Aniebiet Peter — Product Designer",
     description:
       "5 years of experience designing digital products across security intelligence, AI health, creator tools, and consumer mobile apps.",
     type: "website",
     images: [
       {
-        url: "/media/teletraan/cover.jpg",
-        width: 530,
-        height: 398,
-        alt: "Aniebiet Peter Product Design Portfolio",
+        url: "/media/og-share.png",
+        width: 1200,
+        height: 630,
+        alt: "Aniebiet Peter — Product Designer",
       },
     ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Aniebiet Peter — Product Designer",
+    description:
+      "5 years of experience designing digital products across security intelligence, AI health, creator tools, and consumer mobile apps.",
+    creator: "@aniebietpeter_",
+    images: ["/media/og-share.png"],
   },
 };
 

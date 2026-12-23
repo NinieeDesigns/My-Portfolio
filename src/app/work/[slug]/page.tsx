@@ -30,6 +30,25 @@ export async function generateMetadata({
   return {
     title: `${project.title}, ${project.subtitle}`,
     description: project.summary,
+    openGraph: {
+      title: `${project.title} — Aniebiet Peter`,
+      description: project.summary,
+      type: "article",
+      images: [
+        {
+          url: project.cover,
+          width: project.coverWidth,
+          height: project.coverHeight,
+          alt: project.coverAlt,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${project.title} — Aniebiet Peter`,
+      description: project.summary,
+      images: [project.cover],
+    },
   };
 }
 

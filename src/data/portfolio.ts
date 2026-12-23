@@ -34,6 +34,7 @@ export interface CaseStudyRow {
 }
 
 export interface TapedQuote {
+  label: string;
   text: string;
   bg: string;
   ink: string;
@@ -297,11 +298,11 @@ export const PROJECTS: ProjectCaseStudy[] = [
       },
     ],
     linksNote: "Private enterprise product. Available by demo request.",
-    cover: "/media/teletraan/cover.jpg",
+    cover: "/media/teletraan/cover-hd.jpg",
     coverWidth: 1152,
     coverHeight: 864,
     coverAlt: "Teletraan security camera monitoring dashboard displayed on a laptop",
-    landingImage: "/media/teletraan/cover.jpg",
+    landingImage: "/media/teletraan/cover-hd.jpg",
     landingWidth: 1152,
     landingHeight: 864,
     landingAlt: "Teletraan security camera monitoring dashboard displayed on a laptop",
@@ -428,7 +429,8 @@ export const PROJECTS: ProjectCaseStudy[] = [
         ],
         tapedQuotes: [
           {
-            text: "“Field staff confirm what they sent. Internal investigation stays inside SOUNDWAVE for authorized operators.”",
+            label: "Privacy boundary",
+            text: "Field staff confirm what they sent. Internal investigation stays inside SOUNDWAVE for authorized operators.",
             bg: "#6e2282",
             ink: "#ffffff",
             tilt: -0.7,
@@ -478,11 +480,11 @@ export const PROJECTS: ProjectCaseStudy[] = [
         href: "https://play.google.com/store/apps/details?id=com.kulawise.app",
       },
     ],
-    cover: "/media/kulawise/cover.jpg",
+    cover: "/media/kulawise/cover-hd.jpg",
     coverWidth: 1152,
     coverHeight: 864,
     coverAlt: "Kulawise mobile app screens showing onboarding goal summary, home dashboard, and activity log",
-    landingImage: "/media/kulawise/cover.jpg",
+    landingImage: "/media/kulawise/cover-hd.jpg",
     landingWidth: 1152,
     landingHeight: 864,
     landingAlt: "Kulawise mobile app screens showing onboarding goal summary, home dashboard, and activity log",
@@ -579,6 +581,7 @@ export const PROJECTS: ProjectCaseStudy[] = [
         ],
         tapedQuotes: [
           {
+            label: "UX microcopy",
             text: "“You mean you didn’t eat at all today?” — two plain choices: “I did” and “I did not.”",
             bg: "#00c3d0",
             ink: "#141414",
@@ -875,7 +878,8 @@ export const PROJECTS: ProjectCaseStudy[] = [
         ],
         tapedQuotes: [
           {
-            text: "“Contact details stay hidden until an inspection date and time are confirmed.”",
+            label: "Key design rule",
+            text: "Contact details stay hidden until an inspection date and time are confirmed.",
             bg: "#34c759",
             ink: "#141414",
             tilt: -0.6,
